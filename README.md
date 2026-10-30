@@ -31,7 +31,7 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 |---|---|---|
 | M1 Contributable | current | public-build.json ok=None; matched outside their unit: 0 |
 | M2 Identified | later | name pass closed: False; unlabelled game functions: 20; review pending: 0 |
-| M3 Platform boundary | later | 0/0 platform functions matched (no function carries the label; the labels are not all written yet); PLATFORM.md missing |
+| M3 Platform boundary | later | 0/0 platform functions matched (no function carries the label; the labels are not all written yet); PLATFORM.md present |
 | M4 Core | later | 0/0 core functions matched (no function carries the label; the labels are not all written yet); FORMATS.md missing |
 | M5 Gameplay | later | 0/0 gameplay functions matched (no function carries the label; the labels are not all written yet) |
 | M6 Complete | later | 0/20 game functions matched; check ok=True |
