@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "at": "2026-10-30T15:39:39Z",
+  "assets": [
+    {
+      "name": "D_BD22",
+      "addr": "$BD22",
+      "size": 710,
+      "kind": "bytes",
+      "sha256": "68eb854914ee291c8f701619ba234b827cad465dc5839b2b9498b7909bc3cfc9",
+      "source": false,
+      "path": "assets/D_BD22.bin"
+    },
+    {
+      "name": "D_BFE8",
+      "addr": "$BFE8",
+      "size": 24,
+      "kind": "header",
+      "sha256": "e4c986411afbee1fcd0636af9137e664801326dd812722e6f55707b56cc7ceec",
+      "source": true,
+      "path": "assets/D_BFE8.bin"
+    }
+  ],
+  "note": "the cartridge's data blocks; their bytes are extracted from the user's copy (data --extract) and never committed"
+}
