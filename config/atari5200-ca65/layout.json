@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "original": "Super Breakout (USA).a52",
+  "base": 45056,
+  "size": 4096,
+  "assembler": "a52asm-1",
+  "note": "the image's regions in address order (inventory.py); the build composes them, and a rename rewrites the names (the pack's renamed hook)",
+  "regions": [
+    {
+      "kind": "code",
+      "unit": "code_B000",
+      "file": "src/code_B000.s",
+      "start": 45056,
+      "end": 48418,
+      "functions": [
+        {
+          "name": "func_B000",
+          "addr": 45056,
+          "size": 320
+        },
+        {
+          "name": "func_B140",
+          "addr": 45376,
+          "size": 45
+        },
+        {
+          "name": "func_B16D",
+          "addr": 45421,
+          "size": 12
+        },
+        {
+          "name": "func_B179",
+          "addr": 45433,
+          "size": 6
+        },
+        {
+          "name": "func_B17F",
+          "addr": 45439,
+          "size": 209
+        },
+        {
+          "name": "func_B250",
+          "addr": 45648,
+          "size": 239
+        },
+        {
+          "name": "func_B33F",
+          "addr": 45887,
+          "size": 91
+        },
+        {
+          "name": "func_B39A",
+          "addr": 45978,
+          "size": 31
+        },
+        {
+          "name": "func_B3B9",
+          "addr": 46009,
+          "size": 29
+        },
+        {
+          "name": "func_B3D6",
+          "addr": 46038,
+          "size": 49
+        },
+        {
+          "name": "func_B407",
+          "addr": 46087,
+          "size": 65
+        },
+        {
+          "name": "func_B448",
+          "addr": 46152,
+          "size": 1693
+        },
+        {
+          "name": "func_BAE5",
+          "addr": 47845,
+          "size": 153
+        },
+        {
+          "name": "func_BB7E",
+          "addr": 47998,
+          "size": 47
+        },
+        {
+          "name": "func_BBAD",
+          "addr": 48045,
+          "size": 92
+        },
+        {
+          "name": "func_BC09",
+          "addr": 48137,
+          "size": 81
+        },
+        {
+          "name": "func_BC5A",
+          "addr": 48218,
+          "size": 51
+        },
+        {
+          "name": "func_BC8D",
+          "addr": 48269,
+          "size": 11
+        },
+        {
+          "name": "func_BC98",
+          "addr": 48280,
+          "size": 47
+        },
+        {
+          "name": "func_BCC7",
+          "addr": 48327,
+          "size": 91
+        }
+      ]
+    },
+    {
+      "kind": "data",
+      "name": "D_BD22",
+      "start": 48418,
+      "end": 49128,
+      "block": "bytes",
+      "file": "src/data/D_BD22.s"
+    },
+    {
+      "kind": "data",
+      "name": "D_BFE8",
+      "start": 49128,
+      "end": 49152,
+      "block": "header",
+      "file": "src/data/D_BFE8.s"
+    }
+  ]
+}
