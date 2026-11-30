@@ -10,7 +10,7 @@ func_B39A	core	on key $0B with D_003B 0, steps the game variant D_003E once per 
 func_B3B9	core	clears the four player graphics pages $1C00-$1FFF and copies the line D_0650 to D_0678	called from func_B33F; it touches no audio or display register
 func_B3D6	core	shows the game variant D_003E: its name (BREAKOUT, PROGRESSIVE, DOUBLE, CAVITY) into D_0600 and its byte from D_BD22+$2B into D_003D	called from func_B33F; it touches no audio or display register
 func_B407	audio	sets every player up (wall, two renewals, D_005A and D_005E), starts the first player's turn and the balls, sets the dividers of channels 1-3 and falls into func_B448	it stores to POKEY's AUDF1 at $B427
-func_B448	audio		it stores to POKEY's AUDC1 at $B44A
+func_B448	audio	the play routine, run every frame: the start tune, pause and key $01, the serve, the end of a turn, a round and the game with its ratings, the point tally, and each ball's paddle, wall, brick and pocket tests and its move	it stores to POKEY's AUDC1 at $B44A
 func_BAE5	core	starts player D_003B's turn: selects the controller in CONSOL once the start tune is over, clears the balls, widens the paddle, restores the player's state and wall and sets bit 7 (the third playfield colour) on the player's score digits	called from func_B407, func_B448; it touches no audio or display register
 func_BB7E	audio	adds one to player D_003B's four-digit count in the line D_0650 (probably the score) with carry, and sounds a pure tone on channel 1	it stores to POKEY's AUDC1 at $BBA4
 func_BBAD	core	draws player D_003B's wall from its 64-byte record: each row's 14 bits become $FE (a brick) or 0 on two screen lines from $1040	called from func_B448, func_BAE5; it touches no audio or display register

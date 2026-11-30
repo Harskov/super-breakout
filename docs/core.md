@@ -2,7 +2,7 @@
 
 The game's own logic outside the sound and the hardware handlers: the key handling, the text lines, the set-up of a game
 and the per-frame helpers. The key handling and the screen's text lines are described in `ARCHITECTURE.md`; this page
-lists what each function does as far as it has been read.
+lists what each function does.
 
 ## Functions
 

@@ -13,7 +13,7 @@
 | `func_B3B9` | `src/code_B000.s` | code_B000 | code_B000 | matched | core |
 | `func_B3D6` | `src/code_B000.s` | code_B000 | code_B000 | matched | core |
 | `func_B407` | `src/code_B000.s` | code_B000 | code_B000 | matched | audio |
-| `func_B448` | `src/code_B000.s` | code_B000 | code_B000 | asm | audio |
+| `func_B448` | `src/code_B000.s` | code_B000 | code_B000 | matched | audio |
 | `func_BAE5` | `src/code_B000.s` | code_B000 | code_B000 | matched | core |
 | `func_BB7E` | `src/code_B000.s` | code_B000 | code_B000 | matched | audio |
 | `func_BBAD` | `src/code_B000.s` | code_B000 | code_B000 | matched | core |
