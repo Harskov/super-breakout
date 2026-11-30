@@ -647,7 +647,976 @@ func_B407:
         sta     D_1BAC,x
         dex
         bpl     @L_B442
-; @reference func_B448
+; the play routine, every frame: the start tune and the control-mode reading, the pause, key $01, the serve and PLAYER n UP,
+; the end of a ball's turn, of a round and of the game with its ratings, the point tally, then for each ball from 2 to 0 the
+; paddle, wall, brick and pocket tests and its move; the fields of a ball's record lie 3 bytes apart from D_007A
+func_B448:
+        lda     #$00
+        sta     AUDC1
+        sta     AUDC2
+        sta     AUDC3
+        sta     AUDC4
+        ldx     #$27
+@L_B458:
+        lda     D_0650,x
+        sta     D_0628,x
+        dex
+        bpl     @L_B458
+        lda     D_0035
+        cmp     #$FF
+        beq     @L_B469
+        bne     @L_B4A8
+@L_B469:
+        ldx     D_003A
+        beq     @L_B4CB
+        lda     D_0038
+        and     #$07
+        bne     @L_B498
+        lda     D_BD22+$235,x
+        sta     AUDF4
+        lda     #$A8
+        sta     AUDC4
+        dex
+        stx     D_003A
+        beq     @L_B49B
+        cpx     #$04
+        bne     @L_B498
+        lda     D_0011
+        cmp     #$E4
+        beq     @L_B493
+        sta     D_0026
+        lda     #$FF
+        sta     D_0034
+@L_B493:
+        lda     #$04
+        sta     CONSOL
+@L_B498:
+        jmp     @L_B55E
+@L_B49B:
+        lda     #$00
+        sta     D_004A
+        sta     HPOSP0
+        lda     D_0011
+        cmp     #$E4
+        bne     @L_B4AB
+@L_B4A8:
+        jmp     @L_B50D
+@L_B4AB:
+        lda     D_0034
+        beq     @L_B4B3
+        lda     #$3A
+        sta     D_0027
+@L_B4B3:
+        ldy     #$03
+        lda     #$FC
+@L_B4B7:
+        sta     (D_001F),y
+        dey
+        bpl     @L_B4B7
+        lda     D_003D
+        and     #$60
+        beq     @L_B4CB
+        ldy     #$03
+        lda     #$FC
+@L_B4C6:
+        sta     (D_0021),y
+        dey
+        bpl     @L_B4C6
+@L_B4CB:
+        ldx     D_003C
+        lda     D_007A,x
+        bne     @L_B4E4
+        lda     D_0023
+        cmp     #$0D
+        bne     @L_B4DD
+        lda     D_0036
+        eor     #$FF
+        sta     D_0036
+@L_B4DD:
+        lda     D_0036
+        beq     @L_B4E4
+        jmp     @L_BAE1
+@L_B4E4:
+        lda     D_0037
+        bne     @L_B509
+        lda     D_0048
+        cmp     #$05
+        bne     @L_B509
+        lda     D_003B
+        bne     @L_B509
+        lda     D_0023
+        cmp     #$01
+        bne     @L_B509
+        lda     #$01
+        jsr     func_BC98
+        lda     #$FF
+        sta     D_0037
+        ldx     #$07
+@L_B503:
+        sta     D_1BAC,x
+        dex
+        bpl     @L_B503
+@L_B509:
+        lda     D_0048
+        bne     @L_B54D
+@L_B50D:
+        ldy     #$03
+        lda     #$00
+@L_B511:
+        sta     (D_001F),y
+        sta     (D_0021),y
+        dey
+        bpl     @L_B511
+        lda     D_0038
+        and     #$80
+        beq     @L_B529
+        ldx     #$27
+@L_B520:
+        lda     D_0678,x
+        sta     D_0628,x
+        dex
+        bpl     @L_B520
+@L_B529:
+        ldx     D_0040
+@L_B52B:
+        ldy     D_BD22+$134,x
+        lda     TRIG0,x
+        lsr     a
+        stx     D_0095
+        ldx     #$03
+@L_B536:
+        lda     D_0628,y
+        and     #$3F
+        bcs     @L_B53F
+        ora     #$40
+@L_B53F:
+        sta     D_0628,y
+        iny
+        dex
+        bpl     @L_B536
+        ldx     D_0095
+        dex
+        bpl     @L_B52B
+        bmi     @L_B571
+@L_B54D:
+        lda     D_0045
+        beq     @L_B5A1
+        ldx     #$00
+        lda     D_0034
+        bne     @L_B559
+        ldx     D_003B
+@L_B559:
+        lda     TRIG0,x
+        beq     @L_B574
+@L_B55E:
+        ldx     #$0A
+@L_B560:
+        lda     D_BD22+$6F,x
+        sta     D_0604,x
+        dex
+        bpl     @L_B560
+        clc
+        lda     D_003B
+        adc     #$11
+        sta     D_060B
+@L_B571:
+        jmp     @L_B5A1
+@L_B574:
+        lda     #$A8
+        sta     AUDC1
+        lda     #$00
+        sta     D_0045
+        sta     D_0042
+        sta     D_004D
+        sta     D_004E
+        sta     D_0004
+        lda     D_BD22+$1B2
+        sta     D_0043
+        lda     #$01
+        sta     SIZEP0
+        sta     D_004B
+        sta     D_007A
+        lda     #$5B
+        sta     D_004F
+        ldx     #$0F
+        lda     #$00
+@L_B59B:
+        sta     D_0600,x
+        dex
+        bpl     @L_B59B
+@L_B5A1:
+        lda     D_004D
+        ora     D_004E
+        beq     @L_B5AA
+        jmp     @L_B68B
+@L_B5AA:
+        lda     D_0047
+        bne     @L_B5B2
+        lda     D_0048
+        bne     @L_B5B5
+@L_B5B2:
+        jmp     @L_B6C4
+@L_B5B5:
+        lda     D_003B
+        cmp     D_0040
+        bcs     @L_B5BE
+@L_B5BB:
+        jmp     @L_B64B
+@L_B5BE:
+        inc     D_0048
+        lda     D_0048
+        jsr     func_BC98
+        lda     D_0048
+        cmp     #$06
+        bcc     @L_B5BB
+        ldx     #$07
+        lda     #$0F
+@L_B5CF:
+        sta     D_1BAC,x
+        dex
+        bpl     @L_B5CF
+        lda     #$00
+        sta     D_0004
+        sta     D_0037
+        sta     D_0036
+        jsr     func_BC98
+        ldx     #$0F
+@L_B5E2:
+        lda     D_BD22+$8E,x
+        sta     D_0600,x
+        dex
+        bpl     @L_B5E2
+        ldx     #$27
+@L_B5ED:
+        lda     D_0650,x
+        and     #$3F
+        sta     D_0650,x
+        dex
+        bpl     @L_B5ED
+        ldx     D_0040
+@L_B5FA:
+        ldy     D_BD22+$134,x
+        lda     D_0650,y
+        and     #$0F
+        sta     D_0095
+        asl     a
+        asl     a
+        clc
+        adc     D_0095
+        asl     a
+        sta     D_0095
+        clc
+        lda     D_0651,y
+        and     #$0F
+        adc     D_0095
+        sta     D_0095
+        lda     D_003E
+        asl     a
+        asl     a
+        asl     a
+        tay
+        iny
+@L_B61D:
+        lda     D_0095
+        cmp     D_BD22+$108,y
+        bcc     @L_B62A
+        iny
+        tya
+        and     #$07
+        bne     @L_B61D
+@L_B62A:
+        dey
+        tya
+        and     #$07
+        asl     a
+        asl     a
+        ldy     D_BD22+$134,x
+        stx     D_0095
+        tax
+@L_B636:
+        lda     D_BD22+$E8,x
+        sta     D_0678,y
+        inx
+        iny
+        txa
+        and     #$03
+        bne     @L_B636
+        ldx     D_0095
+        dex
+        bpl     @L_B5FA
+        jmp     @L_BAE1
+@L_B64B:
+        lda     #$FF
+        sta     D_0045
+        ldx     D_003B
+        lda     D_004C
+        sta     D_005A,x
+        lda     D_0044
+        sta     D_005E,x
+        lda     D_0049
+        sta     D_0066,x
+        lda     D_0046
+        sta     D_0062,x
+        ldy     #$02
+        lda     D_BD22+$130,x
+        tax
+@L_B667:
+        lda     D_007D,y
+        sta     D_006E,x
+        inx
+        dey
+        bpl     @L_B667
+        inc     D_003B
+        lda     D_003B
+        cmp     D_0040
+        bcc     @L_B67E
+        beq     @L_B67E
+        lda     #$00
+        sta     D_003B
+@L_B67E:
+        lda     #$80
+        sta     D_0025
+        jsr     func_BAE5
+        jsr     func_BC5A
+        jmp     @L_BAE1
+@L_B68B:
+        lda     D_004F
+        cmp     #$2F
+        beq     @L_B6A1
+        lda     #$03
+        ldy     D_004E
+        bne     @L_B69D
+        ldy     D_004D
+        cpy     #$64
+        bcc     @L_B6A3
+@L_B69D:
+        lda     #$2F
+        sta     D_004F
+@L_B6A1:
+        lda     #$01
+@L_B6A3:
+        and     D_0038
+        bne     @L_B6C4
+        lda     D_004D
+        beq     @L_B6B2
+        jsr     func_BB7E
+        dec     D_004D
+        bne     @L_B6C4
+@L_B6B2:
+        lda     D_004E
+        beq     @L_B6C0
+        jsr     func_BB7E
+        dec     D_004D
+        dec     D_004E
+        jmp     @L_B6C4
+@L_B6C0:
+        lda     #$5B
+        sta     D_004F
+@L_B6C4:
+        ldx     #$02
+@L_B6C6:
+        stx     D_003C
+        lda     #$00
+        sta     D_0058
+        lda     D_BD22+$188,x
+        sta     D_0059
+        lda     D_007A,x
+        bpl     @L_B6D8
+        jmp     @L_BAD9
+@L_B6D8:
+        beq     @L_B707
+        lda     #$00
+        sta     D_007A,x
+        sta     D_0092,x
+        lda     D_001E
+        sta     D_008C,x
+        lda     #$C0
+        jsr     func_BC8D
+        lda     D_0080,x
+        sta     D_0083,x
+        sta     HPOSP1,x
+        lda     RANDOM
+        and     #$03
+        ora     #$01
+        sta     D_0086,x
+        lda     #$00
+        sta     D_0089,x
+        lda     D_007D,x
+        and     #$20
+        beq     @L_B707
+        lda     #$04
+        sta     D_0092,x
+@L_B707:
+        lda     P1PL,x
+        and     #$01
+        bne     @L_B711
+        jmp     @L_B86A
+@L_B711:
+        lda     D_007D,x
+        rol     a
+        bpl     @L_B724
+        cpx     #$00
+        bne     @L_B724
+        bit     D_003D
+        bvc     @L_B724
+        lda     #$01
+        sta     D_007B
+        inc     D_0047
+@L_B724:
+        lda     D_007D,x
+        and     #$3F
+        sta     D_007D,x
+        lda     D_0046
+        bne     @L_B79B
+        lda     D_003D
+        bmi     @L_B79B
+        beq     @L_B73E
+        dec     D_0049
+        bpl     @L_B73E
+        lda     #$FF
+        sta     D_0046
+        bne     @L_B79B
+@L_B73E:
+        ldx     D_003B
+        jsr     func_BC09
+        jsr     func_BBAD
+        ldx     D_003B
+        lda     D_0062,x
+        sta     D_0046
+        lda     D_003D
+        and     #$20
+        beq     @L_B79B
+        lda     D_007A
+        bpl     @L_B77C
+        lda     #>D_0092
+        sta     D_0053
+        lda     #<D_0092
+        sta     D_0052
+@L_B75E:
+        ldy     D_003C
+        lda     (D_0052),y
+        ldy     #$00
+        sta     (D_0052),y
+        sec
+        lda     D_0052
+        sbc     #$03
+        sta     D_0052
+        cmp     #<D_007A
+        bcs     @L_B75E
+        ldx     D_003C
+        lda     #$80
+        sta     D_007A,x
+        lda     #$00
+        jsr     func_BC8D
+@L_B77C:
+        ldx     #$02
+@L_B77E:
+        lda     D_007A,x
+        bpl     @L_B78F
+        lda     #$01
+        sta     D_007A,x
+        lda     D_BD22+$18B,x
+        sta     D_0080,x
+        lda     #$20
+        sta     D_007D,x
+@L_B78F:
+        dex
+        bpl     @L_B77E
+        ldx     #$00
+        stx     D_003C
+        lda     D_BD22+$188,x
+        sta     D_0059
+@L_B79B:
+        ldx     D_003C
+        lda     D_0086,x
+        and     #$01
+        bne     @L_B7A5
+        beq     @L_B80B
+@L_B7A5:
+        lda     #$A8
+        sta     AUDC3
+        sec
+        lda     D_0083,x
+        sbc     D_004A
+        clc
+        adc     #$01
+        bmi     @L_B7C2
+        bit     D_004B
+        bmi     @L_B7B9
+        lsr     a
+@L_B7B9:
+        lsr     a
+        cmp     #$04
+        bcc     @L_B7C4
+        lda     #$03
+        bne     @L_B7C4
+@L_B7C2:
+        lda     #$00
+@L_B7C4:
+        tay
+        cmp     #$02
+        bcc     @L_B7CB
+        eor     #$03
+@L_B7CB:
+        asl     a
+        sta     D_0095
+        tya
+        and     #$02
+        eor     #$02
+        sta     D_0086,x
+        lda     D_0089,x
+        cmp     #$0C
+        bcc     @L_B7E5
+        cmp     #$10
+        bcc     @L_B7FA
+        lda     #$10
+        sta     D_0089,x
+        bne     @L_B7FA
+@L_B7E5:
+        ldx     #$02
+@L_B7E7:
+        lda     D_0089,x
+        cmp     #$0C
+        bcs     @L_B7F5
+        lda     D_007D,x
+        and     #$20
+        bne     @L_B7F5
+        inc     D_0089,x
+@L_B7F5:
+        dex
+        bpl     @L_B7E7
+        ldx     D_003C
+@L_B7FA:
+        lda     D_0089,x
+        and     #$1C
+        ora     D_0095
+        asl     a
+        sta     D_0092,x
+        bit     D_003D
+        bpl     @L_B80B
+        dec     D_0043
+        bmi     @L_B80E
+@L_B80B:
+        jmp     @L_B86A
+@L_B80E:
+        sec
+        lda     D_004C
+        sbc     #$05
+        bne     @L_B817
+        lda     #$28
+@L_B817:
+        sta     D_004C
+        ldy     D_0042
+        iny
+        cpy     #$10
+        bcs     @L_B822
+        sty     D_0042
+@L_B822:
+        lda     D_BD22+$1B2,y
+        sta     D_0043
+        ldx     D_003B
+        lda     D_BD22+$128,x
+        sta     D_0056
+        lda     D_BD22+$12C,x
+        sta     D_0057
+        ldy     #$38
+@L_B835:
+        lda     (D_0056),y
+        tax
+        iny
+        lda     (D_0056),y
+        iny
+        iny
+        sta     (D_0056),y
+        dey
+        txa
+        sta     (D_0056),y
+        tya
+        sec
+        sbc     #$04
+        tay
+        bpl     @L_B835
+        lda     #$00
+        ldy     D_0044
+        inc     D_0044
+        cpy     #$04
+        bcc     @L_B85E
+        lda     #$FF
+        cpy     #$07
+        bcc     @L_B85E
+        ldy     #$00
+        sty     D_0044
+@L_B85E:
+        ldy     #$01
+        sta     (D_0056),y
+        lsr     a
+        lsr     a
+        dey
+        sta     (D_0056),y
+        jsr     func_BBAD
+@L_B86A:
+        ldx     D_003C
+        lda     D_007A,x
+        bne     @L_B876
+        lda     D_007D,x
+        and     #$C0
+        beq     @L_B879
+@L_B876:
+        jmp     @L_B9FA
+@L_B879:
+        lda     D_0083,x
+        cmp     #$47
+        bcs     @L_B881
+        lda     #$47
+@L_B881:
+        cmp     #$B6
+        bcc     @L_B887
+        lda     #$B6
+@L_B887:
+        sec
+        sbc     #$47
+        lsr     a
+        lsr     a
+        lsr     a
+        tay
+        iny
+        lda     #$02
+        sta     D_0053
+        sec
+        lda     D_008C,x
+        sbc     D_001A
+        bcc     @L_B876
+        sty     D_0095
+        tay
+        lda     D_1A00,y
+        ldy     D_0095
+        sta     D_0095
+        clc
+        adc     #$08
+        asl     a
+        rol     D_0053
+        asl     a
+        rol     D_0053
+        asl     a
+        rol     D_0053
+        sta     D_0052
+        lda     (D_0052),y
+        cmp     #$FE
+        beq     @L_B8E8
+        lda     D_007D,x
+        and     #$20
+        beq     @L_B876
+        tya
+        cpy     #$07
+        bcc     @L_B8C5
+        sbc     #$06
+@L_B8C5:
+        cmp     #$03
+        bcc     @L_B8D7
+        cmp     #$07
+        bcs     @L_B8D7
+        lda     D_0095
+        cmp     #$18
+        bcc     @L_B8D7
+        cmp     #$2C
+        bcc     @L_B8E5
+@L_B8D7:
+        lda     D_0048
+        beq     @L_B8EE
+        lda     D_0045
+        bne     @L_B8EE
+        lda     #$80
+        sta     D_007D,x
+        inc     D_0047
+@L_B8E5:
+        jmp     @L_B9FA
+@L_B8E8:
+        lda     D_007D,x
+        and     #$20
+        beq     @L_B926
+@L_B8EE:
+        tya
+        cpy     #$07
+        bcc     @L_B8F5
+        sbc     #$06
+@L_B8F5:
+        tax
+        lda     #$00
+        sta     D_0096
+        lda     #$03
+        cpx     #$04
+        bcs     @L_B902
+        lda     #$01
+@L_B902:
+        cpx     #$06
+        bcc     @L_B90A
+        rol     D_0096
+        asl     D_0096
+@L_B90A:
+        ldx     D_0095
+        cpx     #$1D
+        bcs     @L_B915
+        lsr     D_0096
+        sec
+        rol     D_0096
+@L_B915:
+        cpx     #$28
+        bcc     @L_B91B
+        and     #$02
+@L_B91B:
+        ldx     D_003C
+        and     D_0086,x
+        ora     D_0096
+        sta     D_0086,x
+        jmp     @L_B9FA
+@L_B926:
+        lda     #$00
+        sta     D_0004
+        ldx     D_003B
+        lda     D_0095
+        lsr     a
+        clc
+        adc     D_BD22+$128,x
+        tax
+        cpy     #$07
+        bcc     @L_B939
+        inx
+@L_B939:
+        lda     D_0500,x
+        and     D_BD22+$1C6,y
+        sta     D_0500,x
+        ldx     #$00
+        sty     D_0099
+@L_B946:
+        lda     D_00A8,x
+        beq     @L_B951
+        inx
+        cpx     #$08
+        beq     @L_B96E
+        bne     @L_B946
+@L_B951:
+        ldy     D_003C
+        lda     D_0086,y
+        and     #$01
+        sta     D_00A0,x
+        lda     #$05
+        sta     D_00A8,x
+        txa
+        asl     a
+        tax
+        lda     D_0099
+        clc
+        adc     D_0052
+        sta     D_00B0,x
+        lda     #$00
+        adc     D_0053
+        sta     D_00B1,x
+@L_B96E:
+        ldx     D_003C
+        lda     D_0095
+        cmp     #$04
+        bcs     @L_B97C
+        lda     D_0086,x
+        and     #$02
+        sta     D_0086,x
+@L_B97C:
+        dec     D_0046
+        ldy     #$FF
+        ldx     D_0095
+        lda     #$07
+        bit     D_003D
+        bmi     @L_B99C
+        cpx     #$20
+        bcc     @L_B9B0
+        lda     #$05
+        cpx     #$28
+        bcc     @L_B9B0
+        ldy     #$00
+        lda     #$03
+        cpx     #$30
+        bcc     @L_B9B0
+        bcs     @L_B9AE
+@L_B99C:
+        cpx     #$10
+        bcc     @L_B9B0
+        lda     #$05
+        cpx     #$20
+        bcc     @L_B9B0
+        ldy     #$00
+        lda     #$03
+        cpx     #$30
+        bcc     @L_B9B0
+@L_B9AE:
+        lda     #$01
+@L_B9B0:
+        sta     D_0095
+        clc
+        ldx     D_0047
+        dex
+        dex
+        bmi     @L_B9C0
+        adc     D_0095
+        dex
+        bmi     @L_B9C0
+        adc     D_0095
+@L_B9C0:
+        adc     D_004D
+        sta     D_004D
+        lda     D_004E
+        adc     #$00
+        sta     D_004E
+        ldx     D_003C
+        lda     D_0086,x
+        eor     #$01
+        sta     D_0086,x
+        lda     D_007D,x
+        ora     #$80
+        sta     D_007D,x
+        cpy     #$00
+        beq     @L_B9FA
+        lda     #$10
+        cmp     D_0089,x
+        bcc     @L_B9FA
+        beq     @L_B9FA
+        sta     D_0089,x
+        lda     D_0092,x
+        and     #$04
+        ora     #$20
+        sta     D_0092,x
+        lda     #$00
+        sta     D_0043
+        lda     #$04
+        cmp     D_0042
+        bcc     @L_B9FA
+        sta     D_0042
+@L_B9FA:
+        ldx     D_003C
+        lda     M0PL
+        and     D_BD22+$1C3,x
+        bne     @L_BA12
+        lda     M1PL
+        and     D_BD22+$1C3,x
+        beq     @L_BA1D
+        lda     D_0086,x
+        ora     #$02
+        bne     @L_BA16
+@L_BA12:
+        lda     D_0086,x
+        and     #$01
+@L_BA16:
+        sta     D_0086,x
+        lda     #$A8
+        sta     AUDC2
+@L_BA1D:
+        sec
+        lda     D_008C,x
+        cmp     D_001B
+        bcs     @L_BA4F
+        lda     #$A8
+        sta     AUDC2
+        lda     D_007D,x
+        and     #$7F
+        sta     D_007D,x
+        lda     D_0086,x
+        ora     #$01
+        sta     D_0086,x
+        lda     #$00
+        sta     SIZEP0
+        lda     #$FF
+        sta     D_004B
+        lda     RANDOM
+        and     #$07
+        bne     @L_BA4F
+        clc
+        lda     D_0083,x
+        adc     #$01
+        sta     D_0083,x
+        sta     HPOSP1,x
+@L_BA4F:
+        ldx     D_003C
+        lda     #$00
+        jsr     func_BC8D
+        bit     D_003D
+        bpl     @L_BA83
+        lda     D_004C
+        ldx     D_003C
+        clc
+        adc     D_008C,x
+        sec
+        sbc     D_001B
+        sta     D_0096
+        and     #$07
+        tax
+        lda     D_BD22+$18E,x
+        sta     D_0095
+        lda     D_0096
+        lsr     a
+        lsr     a
+        lsr     a
+        tax
+        lda     D_BD22+$196,x
+        and     D_0095
+        bne     @L_BA83
+        ldx     D_003C
+        lda     D_007D,x
+        and     #$7F
+        sta     D_007D,x
+@L_BA83:
+        ldx     D_003C
+        inc     D_008F,x
+        lda     D_008F,x
+        and     #$03
+        ora     D_0092,x
+        tay
+        lda     D_BD22+$138,y
+        clc
+        adc     D_009B
+        sta     D_0096
+        lda     D_BD22+$160,y
+        adc     D_009B
+        sta     D_0097
+        lda     D_0086,x
+        and     #$01
+        beq     @L_BAB5
+        clc
+        lda     D_008C,x
+        adc     D_0096
+        cmp     D_001D
+        bcc     @L_BABA
+        lda     #$FF
+        sta     D_007A,x
+        dec     D_0047
+        jmp     @L_BAD9
+@L_BAB5:
+        sec
+        lda     D_008C,x
+        sbc     D_0096
+@L_BABA:
+        sta     D_008C,x
+        lda     #$C0
+        jsr     func_BC8D
+        lda     D_0086,x
+        and     #$02
+        beq     @L_BACF
+        sec
+        lda     D_0083,x
+        sbc     D_0097
+        jmp     @L_BAD4
+@L_BACF:
+        clc
+        lda     D_0083,x
+        adc     D_0097
+@L_BAD4:
+        sta     D_0083,x
+        sta     HPOSP1,x
+@L_BAD9:
+        ldx     D_003C
+        dex
+        bmi     @L_BAE1
+        jmp     @L_B6C6
+@L_BAE1:
+        sta     HITCLR
+        rts
 ; starts player D_003B's turn: once the start tune is over, selects that player's controller in CONSOL (controller 1 in
 ; the stick-offset mode, D_0034); clears the balls, widens the paddle, restores the player's saved state and wall, and
 ; colours the player's score; the four instructions after its rts are reached by no code

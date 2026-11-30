@@ -10,7 +10,7 @@ func_B39A	code_B000	function	matched	core	called from func_B250; it touches no a
 func_B3B9	code_B000	function	matched	core	called from func_B33F; it touches no audio or display register
 func_B3D6	code_B000	function	matched	core	called from func_B33F; it touches no audio or display register
 func_B407	code_B000	function	matched	audio	it stores to POKEY's AUDF1 at $B427
-func_B448	code_B000	function	asm	audio	it stores to POKEY's AUDC1 at $B44A
+func_B448	code_B000	function	matched	audio	it stores to POKEY's AUDC1 at $B44A
 func_BAE5	code_B000	function	matched	core	called from func_B407, func_B448; it touches no audio or display register
 func_BB7E	code_B000	function	matched	audio	it stores to POKEY's AUDC1 at $BBA4
 func_BBAD	code_B000	function	matched	core	called from func_B448, func_BAE5; it touches no audio or display register

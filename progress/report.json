@@ -3,11 +3,11 @@
   {
    "id": "audio",
    "measures": {
-    "fuzzy_match_percent": 6.2,
-    "matched_code": 112,
-    "matched_code_percent": 6.2,
-    "matched_functions": 2,
-    "matched_functions_percent": 66.67,
+    "fuzzy_match_percent": 100.0,
+    "matched_code": 1805,
+    "matched_code_percent": 100.0,
+    "matched_functions": 3,
+    "matched_functions_percent": 100.0,
     "total_code": 1805,
     "total_functions": 3
    },
@@ -41,12 +41,12 @@
   }
  ],
  "measures": {
-  "complete_units": 0,
-  "fuzzy_match_percent": 49.64,
-  "matched_code": 1669,
-  "matched_code_percent": 49.64,
-  "matched_functions": 19,
-  "matched_functions_percent": 95.0,
+  "complete_units": 1,
+  "fuzzy_match_percent": 100.0,
+  "matched_code": 3362,
+  "matched_code_percent": 100.0,
+  "matched_functions": 20,
+  "matched_functions_percent": 100.0,
   "total_code": 3362,
   "total_functions": 20,
   "total_units": 1
@@ -110,7 +110,7 @@
      "size": 65
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_B448",
      "size": 1693
     },
@@ -156,18 +156,18 @@
     }
    ],
    "measures": {
-    "complete_units": 0,
-    "fuzzy_match_percent": 49.64,
-    "matched_code": 1669,
-    "matched_code_percent": 49.64,
-    "matched_functions": 19,
-    "matched_functions_percent": 95.0,
+    "complete_units": 1,
+    "fuzzy_match_percent": 100.0,
+    "matched_code": 3362,
+    "matched_code_percent": 100.0,
+    "matched_functions": 20,
+    "matched_functions_percent": 100.0,
     "total_code": 3362,
     "total_functions": 20,
     "total_units": 1
    },
    "metadata": {
-    "complete": false,
+    "complete": true,
     "module_name": "code_B000",
     "progress_categories": [
      "audio",
