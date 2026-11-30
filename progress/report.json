@@ -3,11 +3,11 @@
   {
    "id": "audio",
    "measures": {
-    "fuzzy_match_percent": 2.6,
-    "matched_code": 47,
-    "matched_code_percent": 2.6,
-    "matched_functions": 1,
-    "matched_functions_percent": 33.33,
+    "fuzzy_match_percent": 6.2,
+    "matched_code": 112,
+    "matched_code_percent": 6.2,
+    "matched_functions": 2,
+    "matched_functions_percent": 66.67,
     "total_code": 1805,
     "total_functions": 3
    },
@@ -16,11 +16,11 @@
   {
    "id": "core",
    "measures": {
-    "fuzzy_match_percent": 22.35,
-    "matched_code": 217,
-    "matched_code_percent": 22.35,
-    "matched_functions": 6,
-    "matched_functions_percent": 46.15,
+    "fuzzy_match_percent": 100.0,
+    "matched_code": 971,
+    "matched_code_percent": 100.0,
+    "matched_functions": 13,
+    "matched_functions_percent": 100.0,
     "total_code": 971,
     "total_functions": 13
    },
@@ -42,11 +42,11 @@
  ],
  "measures": {
   "complete_units": 0,
-  "fuzzy_match_percent": 25.28,
-  "matched_code": 850,
-  "matched_code_percent": 25.28,
-  "matched_functions": 11,
-  "matched_functions_percent": 55.0,
+  "fuzzy_match_percent": 49.64,
+  "matched_code": 1669,
+  "matched_code_percent": 49.64,
+  "matched_functions": 19,
+  "matched_functions_percent": 95.0,
   "total_code": 3362,
   "total_functions": 20,
   "total_units": 1
@@ -80,7 +80,7 @@
      "size": 209
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_B250",
      "size": 239
     },
@@ -105,7 +105,7 @@
      "size": 49
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_B407",
      "size": 65
     },
@@ -115,7 +115,7 @@
      "size": 1693
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_BAE5",
      "size": 153
     },
@@ -125,17 +125,17 @@
      "size": 47
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_BBAD",
      "size": 92
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_BC09",
      "size": 81
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_BC5A",
      "size": 51
     },
@@ -145,23 +145,23 @@
      "size": 11
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_BC98",
      "size": 47
     },
     {
-     "fuzzy_match_percent": 0.0,
+     "fuzzy_match_percent": 100.0,
      "name": "func_BCC7",
      "size": 91
     }
    ],
    "measures": {
     "complete_units": 0,
-    "fuzzy_match_percent": 25.28,
-    "matched_code": 850,
-    "matched_code_percent": 25.28,
-    "matched_functions": 11,
-    "matched_functions_percent": 55.0,
+    "fuzzy_match_percent": 49.64,
+    "matched_code": 1669,
+    "matched_code_percent": 49.64,
+    "matched_functions": 19,
+    "matched_functions_percent": 95.0,
     "total_code": 3362,
     "total_functions": 20,
     "total_units": 1
