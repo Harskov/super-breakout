@@ -15,7 +15,9 @@ value of $A8 is a pure tone at volume 8.
   $004D, $004E, $0036 and $0037, fills eight bytes at $1BAC with $0F and falls into `func_B448`.
 - `func_B448` — the play routine (1,693 bytes): every path through `func_B250` ends in it, by the jump in `func_B39A` or by
   falling through `func_B33F`, `func_B3B9`, `func_B3D6` and `func_B407`, so it runs every frame. It writes `AUDC1` and reads the texts `GAME OVER`, `PLAYER UP` and the words `OOPS`, `FAIR`, `GOOD`, `ACE`,
-  `PRO`, `STAR`, `WOW!` and `BEST !`. It has not been read through; what it does beyond these is not described yet.
+  `PRO`, `STAR`, `WOW!` and `BEST !`. It moves the balls and tests them against the paddle, the walls and the bricks; its sounds are a pure
+  tone on channel 3 for a return off the paddle, on channel 2 for a wall, on channel 1 for a serve, and channels 1-4 switched
+  off at the start of every frame. The rules are set out in the [design document](design/GAME-DESIGN-DOCUMENT.md).
 
 ## Evidence
 

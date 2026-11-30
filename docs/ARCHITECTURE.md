@@ -55,12 +55,14 @@ game, $0A and $0B end the game, and $0C restarts at any time.
   `func_B3D6`).
 - Any other value, and any key while $003B is not 0, goes on to `func_B448`. Every other path reaches it too, through the
   chain `func_B33F`, `func_B3B9`, `func_B3D6`, `func_B407`, each falling into the next, so it runs every frame: the large routine (1,693 bytes) that reads the texts `GAME OVER`, `PLAYER UP` and
-  the words `OOPS`, `FAIR`, `GOOD`, `ACE`, `PRO`, `STAR`, `WOW!`, `BEST !` (probably ratings shown at a game's end). Its
-  inner workings are not described here yet: it has not been read through.
+  the words `OOPS`, `FAIR`, `GOOD`, `ACE`, `PRO`, `STAR`, `WOW!`, `BEST !` (the word each score earns at a game's end, by its hundreds,
+  from the thresholds at `D_BD22+$108`). It moves the balls, tests them against the paddle, the walls and the bricks,
+  scores, renews the wall, and ends each player's ball and the game; the rules it carries out are set out in the
+  [design document](design/GAME-DESIGN-DOCUMENT.md).
 
 `func_BCC7`, the second call of the frame, steps four of eight countdown slots each frame (the even or odd ones by
-$0038's low bit) and writes two bytes from tables at `D_BD22+$23D` and `D_BD22+$243` through each slot's pointer; what
-the slots draw is not established.
+$0038's low bit) and writes two bytes from tables at `D_BD22+$23D` and `D_BD22+$243` through each slot's pointer: each slot is a brick a ball has just broken, redrawn narrower in five steps ($FE, $EE,
+$C6, $82, $00) until it is gone.
 
 ## Subsystems
 

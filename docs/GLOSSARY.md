@@ -7,4 +7,5 @@
 | GAME OVER | text the play routine shows | a string `func_B448` reads |
 | PLAYER UP | text the play routine shows, probably before a player's turn | a string `func_B448` reads |
 | OOPS, FAIR, GOOD, ACE, PRO, STAR, WOW!, BEST ! | eight words the play routine shows, probably ratings | a string `func_B448` reads |
+| BALL | the word drawn down missiles 2 and 3 above the ball number | the bytes at `D_BD22+$D0` that `func_B250` copies to $1B66 |
 | COPYRIGHT 1982 ATARI | the text the opening state shows at $068C | `func_B33F` copies it while $0004 is $3C or more |

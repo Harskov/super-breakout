@@ -21,14 +21,21 @@ lists what each function does as far as it has been read.
 - `func_BC8D` — stores A in three bytes in a row through the pointer at $0058, from the offset in $008C,x; called by
   `func_B448`.
 - `func_B179` — the interrupt exit: pulls Y, X and A and returns (`platform.md`).
-- `func_BC98` — called by `func_B250`, `func_B3D6` and `func_B448` with a value in A, kept in $0048: with 0 it first fills
+- `func_BC98` — the ball number, drawn as a digit with missiles 2 and 3 beside the left wall; called by `func_B250`, `func_B3D6` and `func_B448` with a value in A, kept in $0048: with 0 it first fills
   $1B66-$1BAA (in the missile area) with $0F; then, for five byte pairs from $1BA0, it keeps the first byte's low four
   bits, ORs in one of five bytes from `D_BD22+$B2` plus five times A, and writes the result to both bytes of the pair.
-- `func_BCC7` — the second call of every frame (`ARCHITECTURE.md`): four of eight countdown slots at $00A8 a frame.
-- `func_BAE5`, `func_BBAD`, `func_BC09`, `func_BC5A` — called from the set-up (`func_B407`) and the play routine
-  (`func_B448`); read only as far as the RAM they write at power-on: `func_BC09` copies 32 bytes from `D_BD22+$1F5` to
-  $0500, `func_BBAD` builds the pointers at $0050-$0057 from `D_BD22+$128` and `D_BD22+$12C`, `func_BAE5` writes the line
-  at $0650. Their purpose is not established yet.
+- `func_BCC7` — the second call of every frame (`ARCHITECTURE.md`): up to eight broken bricks in slots at $00A8, each
+  redrawn narrower in five steps from the bytes at `D_BD22+$23D` and `D_BD22+$243`, the even or odd slots on alternate frames.
+- `func_BC09` — loads a player's wall: the variant's 32-byte pattern (`D_BD22+$1D5` for PROGRESSIVE, `+$1F5`, or `+$215`
+  for CAVITY) into the player's 64-byte record at $0500 plus $40 per player, the rest cleared; the brick count $70 ($68 in
+  CAVITY) into $0062,x; in CAVITY two of the player's saved ball states marked $20, the balls waiting in the wall.
+- `func_BBAD` — draws the current player's wall: each record row's 14 bits become $FE (a brick) or 0 on two screen lines,
+  from $1040, a row every $20 bytes.
+- `func_BC5A` — readies the three balls: a waiting CAVITY ball goes back to its pocket at the x from `D_BD22+$18B`; any other
+  gets a random x from $4B to $B3 and stays out of play until served.
+- `func_BAE5` — starts a player's turn: selects that player's controller in `CONSOL` once the start tune is over, clears
+  the balls' graphics, widens the paddle, restores the player's saved state and wall, and colours the player's score.
+  The 14 bytes after its return, a routine adding $10 to the pointer at $0052, are reached by no code.
 
 ## Evidence
 
