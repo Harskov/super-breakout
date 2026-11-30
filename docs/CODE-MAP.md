@@ -2,11 +2,11 @@
 
 | Symbol | File | Unit | Scope | Status | Label |
 |---|---|---|---|---|---|
-| `func_B000` | `src/code_B000.s` | code_B000 | code_B000 | matched | platform |
-| `func_B140` | `src/code_B000.s` | code_B000 | code_B000 | matched | platform |
-| `func_B16D` | `src/code_B000.s` | code_B000 | code_B000 | matched | platform |
+| `CartridgeStart` | `src/code_B000.s` | code_B000 | code_B000 | matched | platform |
+| `DisplayListInterruptHandler` | `src/code_B000.s` | code_B000 | code_B000 | matched | platform |
+| `KeyboardDeferredHandler` | `src/code_B000.s` | code_B000 | code_B000 | matched | platform |
 | `func_B179` | `src/code_B000.s` | code_B000 | code_B000 | matched | core |
-| `func_B17F` | `src/code_B000.s` | code_B000 | code_B000 | matched | platform |
+| `VerticalBlankDeferredHandler` | `src/code_B000.s` | code_B000 | code_B000 | matched | platform |
 | `func_B250` | `src/code_B000.s` | code_B000 | code_B000 | matched | core |
 | `func_B33F` | `src/code_B000.s` | code_B000 | code_B000 | matched | core |
 | `func_B39A` | `src/code_B000.s` | code_B000 | code_B000 | matched | core |

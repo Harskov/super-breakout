@@ -6,8 +6,8 @@ $B000). There is no loader: everything the game shows is built in RAM from `D_BD
 
 ## Boot
 
-The header's start vector points at `func_B000`. It turns the interrupts off, points three of the BIOS's page-2 vectors at
-the game (`VVBLKD` at `func_B17F`, `VKYBDF` at `func_B16D`, `VDSLST` at `func_B140`), enables the display list and
+The header's start vector points at `CartridgeStart`. It turns the interrupts off, points three of the BIOS's page-2 vectors at
+the game (`VVBLKD` at `VerticalBlankDeferredHandler`, `VKYBDF` at `KeyboardDeferredHandler`, `VDSLST` at `DisplayListInterruptHandler`), enables the display list and
 vertical blank interrupts (`NMIEN` $C0) and writes $40 to `IRQEN` and its shadow at $0000 (probably the keypad's
 interrupt), and clears $0080-$00FF and $0580-$07FF. It then reads GTIA's `PAL` register: $0F selects one set of values (probably the
 NTSC console; the other is taken for PAL). For each it copies a display list into $0700 (106 bytes from `D_BD22+$249`, or
@@ -16,24 +16,24 @@ NTSC console; the other is taken for PAL). For each it copies a display list int
 
 The display list's bytes say what the screen is: after two blank-line bytes ($30, $70) a load-memory-scan instruction ($4B)
 points ANTIC at $1000 for the playfield, whose lines are mode $B, and some carry the interrupt bit ($8B); the tail
-(`46 00 06`, four `06`, `41 00 07`) adds five text lines from $0600 and jumps back to $0700. `func_B000` sets the
+(`46 00 06`, four `06`, `41 00 07`) adds five text lines from $0600 and jumps back to $0700. `CartridgeStart` sets the
 character set to the BIOS's at $F800 (`CHBASE` $F8) and player-missile graphics at $1800 (`PMBASE` $18, single-line with
 `DMACTL` $3E), clears $1000-$1FFF, fills parts of $1000 and the missile area $1B00, and calls `func_B33F` with $0004 set
 to $3C, which writes the opening text and sets the game up through `func_B3D6`, `func_B407` and `func_B448`.
 
 ## The main loop
 
-`func_B000` ends in a loop: it waits until `func_B17F`, the deferred vertical blank, sets $0041, clears it, counts $0038
+`CartridgeStart` ends in a loop: it waits until `VerticalBlankDeferredHandler`, the deferred vertical blank, sets $0041, clears it, counts $0038
 and calls `func_B250`, then `func_BCC7`. So the game runs once per frame, after the vertical blank.
 
 ## The interrupts
 
-- `func_B17F` (deferred vertical blank): moves player 0 horizontally from the controller's potentiometer (the BIOS's shadow
+- `VerticalBlankDeferredHandler` (deferred vertical blank): moves player 0 horizontally from the controller's potentiometer (the BIOS's shadow
   at $0011 plus twice the player index $003B), each controller's highest and lowest readings kept at $0028 and $0030 and
   their middle at $002C; reloads the colour shadows $0008-$0010 from `D_BD22+$14`; sets $0041; counts $0025 up to $80.
-- `func_B140` (display list interrupt): one playfield colour per band, seven bands a frame, from one of two tables chosen
+- `DisplayListInterruptHandler` (display list interrupt): one playfield colour per band, seven bands a frame, from one of two tables chosen
   by bit 7 of $003D.
-- `func_B16D` (keypad): stores the value the BIOS passes in A into $0024 only when $0025 shows at least 10 frames since
+- `KeyboardDeferredHandler` (keypad): stores the value the BIOS passes in A into $0024 only when $0025 shows at least 10 frames since
   the previous keypad interrupt, so a held key gives one press.
 - `func_B179` is the exit the display list and keypad handlers share.
 

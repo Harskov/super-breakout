@@ -56,6 +56,6 @@ emulator provides these.
 
 | Vector | Handler |
 |---|---|
-| VVBLKD | func_B17F |
-| VDSLST | func_B140 |
-| VKYBDF | func_B16D |
+| VVBLKD | VerticalBlankDeferredHandler |
+| VDSLST | DisplayListInterruptHandler |
+| VKYBDF | KeyboardDeferredHandler |

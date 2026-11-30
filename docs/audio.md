@@ -21,5 +21,5 @@ value of $A8 is a pure tone at volume 8.
 
 ## Evidence
 
-- `sta AUDC1` after `lda #$A8` and `sta AUDF1` after `lda D_004F` in `func_BB7E` (`src/code_B000.s`)
+- `sta AUDC1` after `lda #$A8` and `sta AUDF1` after `lda gChannel1AudioFrequency` in `func_BB7E` (`src/code_B000.s`)
 - the strings `GAME OVER`, `PLAYER UP` and the eight words, ANTIC codes in `D_BD22` that `func_B448` reads

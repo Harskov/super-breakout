@@ -14,17 +14,17 @@
       "end": 48418,
       "functions": [
         {
-          "name": "func_B000",
+          "name": "CartridgeStart",
           "addr": 45056,
           "size": 320
         },
         {
-          "name": "func_B140",
+          "name": "DisplayListInterruptHandler",
           "addr": 45376,
           "size": 45
         },
         {
-          "name": "func_B16D",
+          "name": "KeyboardDeferredHandler",
           "addr": 45421,
           "size": 12
         },
@@ -34,7 +34,7 @@
           "size": 6
         },
         {
-          "name": "func_B17F",
+          "name": "VerticalBlankDeferredHandler",
           "addr": 45439,
           "size": 209
         },

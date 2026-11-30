@@ -1,20 +1,20 @@
 ; the start vector's routine: installs the vertical blank, keypad and display list handlers, clears RAM, copies the
 ; display list and the settings for the TV standard the PAL register gives ($0F: NTSC, probably), sets up the graphics
-; and the missiles, then runs func_B250 and func_BCC7 once per vertical blank, when func_B17F sets D_0041
-func_B000:
+; and the missiles, then runs func_B250 and func_BCC7 once per vertical blank, when VerticalBlankDeferredHandler sets D_0041
+CartridgeStart:
         lda     #$00
         sta     NMIEN
-        ldy     #<func_B17F
+        ldy     #<VerticalBlankDeferredHandler
         sty     VVBLKD
-        ldx     #>func_B17F
+        ldx     #>VerticalBlankDeferredHandler
         stx     VVBLKD+1
-        lda     #<func_B16D
+        lda     #<KeyboardDeferredHandler
         sta     VKYBDF
-        lda     #>func_B16D
+        lda     #>KeyboardDeferredHandler
         sta     VKYBDF+1
-        lda     #<func_B140
+        lda     #<DisplayListInterruptHandler
         sta     VDSLST
-        lda     #>func_B140
+        lda     #>DisplayListInterruptHandler
         sta     VDSLST+1
         lda     #$C0
         sta     NMIEN
@@ -98,16 +98,16 @@ func_B000:
         sta     AUDCTL
         sta     D_0038
         lda     #>D_1000
-        sta     D_0053
+        sta     gPointerHi_53
         lda     #$00
-        sta     D_0052
+        sta     gPointer_52
         tay
 @L_B0D3:
-        sta     (D_0052),y
+        sta     (gPointer_52),y
         iny
         bne     @L_B0D3
-        inc     D_0053
-        ldx     D_0053
+        inc     gPointerHi_53
+        ldx     gPointerHi_53
         cpx     #$20
         bcc     @L_B0D3
         ldy     #$3E
@@ -127,7 +127,7 @@ func_B000:
 @L_B0F7:
         sta     D_1B00,y
         iny
-        cpy     D_001C
+        cpy     gCount_1C
         bcc     @L_B0F7
         lda     #$40
         sta     HPOSM0
@@ -162,10 +162,10 @@ func_B000:
         jsr     func_B250
         jsr     func_BCC7
         jmp     @L_B12D
-; display list interrupt (func_B000 sets VDSLST): after WSYNC, playfield colour 0 for band D_0039 from D_BD22+$1D,
-; or from D_BD22+$24 while bit 7 of D_003D is clear; D_0004 negative mixes it with D_0001 (probably attract-mode colours);
-; func_B17F restarts the band count each frame, and the seventh band sets DMACTL to $3E
-func_B140:
+; display list interrupt (CartridgeStart sets VDSLST): after WSYNC, playfield colour 0 for band D_0039 from D_BD22+$1D,
+; or from D_BD22+$24 while bit 7 of gFlags_3D is clear; D_0004 negative mixes it with D_0001 (probably attract-mode colours);
+; VerticalBlankDeferredHandler restarts the band count each frame, and the seventh band sets DMACTL to $3E
+DisplayListInterruptHandler:
         pha
         txa
         pha
@@ -173,7 +173,7 @@ func_B140:
         pha
         ldx     D_0039
         lda     D_BD22+$1D,x
-        bit     D_003D
+        bit     gFlags_3D
         bmi     @L_B151
         lda     D_BD22+$24,x
 @L_B151:
@@ -191,10 +191,10 @@ func_B140:
         lda     #$3E
         sta     DMACTL
         bne     func_B179
-; installed in VKYBDF by func_B000: keeps A (probably the key the BIOS passes) in D_0024 only once D_0025, which
-; func_B17F counts up each vertical blank, has reached 10 since the last one, then restarts that count;
+; installed in VKYBDF by CartridgeStart: keeps A (probably the key the BIOS passes) in D_0024 only once D_0025, which
+; VerticalBlankDeferredHandler counts up each vertical blank, has reached 10 since the last one, then restarts that count;
 ; falls into func_B179, which restores the registers and returns from the interrupt
-func_B16D:
+KeyboardDeferredHandler:
         ldx     D_0025
         cpx     #$0A
         bcc     @L_B175
@@ -202,7 +202,7 @@ func_B16D:
 @L_B175:
         lda     #$00
         sta     D_0025
-; the interrupt exit func_B140 branches to and func_B16D falls into: pulls Y, X and A and returns
+; the interrupt exit DisplayListInterruptHandler branches to and KeyboardDeferredHandler falls into: pulls Y, X and A and returns
 func_B179:
         pla
         tay
@@ -210,10 +210,10 @@ func_B179:
         tax
         pla
         rti
-; deferred vertical blank (func_B000 sets VVBLKD): places player 0 at D_004A from controller D_003B's pot (D_0011,x),
+; deferred vertical blank (CartridgeStart sets VVBLKD): places player 0 at D_004A from controller D_003B's pot (D_0011,x),
 ; centred on D_002C, the middle of its highest and lowest readings (D_0028, D_0030), ignoring changes under 2, or from D_0026
 ; and D_0027 while D_0034 is set; then reloads D_0008-D_0010, sets D_0041 for the frame loop and counts D_0025 up to $80
-func_B17F:
+VerticalBlankDeferredHandler:
         lda     #$00
         sta     D_0039
         lda     D_0036
@@ -319,7 +319,7 @@ func_B17F:
 @L_B21E:
         clc
         adc     #$47
-        bit     D_004B
+        bit     gFlags_4B
         bmi     @L_B22B
         cmp     #$AD
         bcc     @L_B231
@@ -350,8 +350,8 @@ func_B17F:
         tax
         pla
         rti
-; acts on the key func_B16D left in D_0024 (then $FF; kept in D_0023): $0E (probably Reset) back to the opening, $0C
-; (probably Start) a new game, $0A on player 1's turn one more player; bits 5-7 of D_003F stop a key acting on two
+; acts on the key KeyboardDeferredHandler left in D_0024 (then $FF; kept in D_0023): $0E (probably Reset) back to the opening, $0C
+; (probably Start) a new game, $0A on player 1's turn one more player; bits 5-7 of gFlags_3F stop a key acting on two
 ; frames in a row; every path goes on to func_B448
 func_B250:
         lda     D_0024
@@ -363,7 +363,7 @@ func_B250:
         lda     #$3C
         sta     D_0004
         lda     #$00
-        sta     D_003F
+        sta     gFlags_3F
         sta     D_0040
         sta     D_003E
         sta     D_0035
@@ -380,29 +380,29 @@ func_B250:
         sta     D_1BAC,x
         dex
         bpl     @L_B27A
-        lda     D_003F
+        lda     gFlags_3F
         and     #$20
         bne     @L_B28A
         ora     #$20
-        sta     D_003F
+        sta     gFlags_3F
 @L_B28A:
         jmp     func_B33F
 @L_B28D:
         lda     D_0023
         cmp     #$0C
         beq     @L_B29C
-        lda     D_003F
+        lda     gFlags_3F
         and     #$C0
-        sta     D_003F
+        sta     gFlags_3F
 @L_B299:
         jmp     @L_B317
 @L_B29C:
-        lda     D_003F
+        lda     gFlags_3F
         and     #$20
         bne     @L_B299
-        lda     D_003F
+        lda     gFlags_3F
         ora     #$20
-        sta     D_003F
+        sta     gFlags_3F
         lda     #$08
         sta     D_003A
         lda     #$00
@@ -469,17 +469,17 @@ func_B250:
         lda     D_0023
         cmp     #$0A
         beq     @L_B32A
-        lda     D_003F
+        lda     gFlags_3F
         and     #$A0
-        sta     D_003F
+        sta     gFlags_3F
 @L_B327:
         jmp     func_B39A
 @L_B32A:
-        bit     D_003F
+        bit     gFlags_3F
         bvs     @L_B327
-        lda     D_003F
+        lda     gFlags_3F
         ora     #$40
-        sta     D_003F
+        sta     gFlags_3F
         inc     D_0040
         lda     #$00
         sta     D_0004
@@ -540,25 +540,25 @@ func_B33F:
         dex
         bpl     @L_B38F
         bmi     func_B3D6
-; with D_003B 0 and D_0023 at $0B, sets bit 7 of D_003F once, steps D_003E and falls into func_B3B9; otherwise jumps
-; to func_B448, keeping only bits 5 and 6 of D_003F when D_003B is 0 and D_0023 is not $0B
+; with D_003B 0 and D_0023 at $0B, sets bit 7 of gFlags_3F once, steps D_003E and falls into func_B3B9; otherwise jumps
+; to func_B448, keeping only bits 5 and 6 of gFlags_3F when D_003B is 0 and D_0023 is not $0B
 func_B39A:
         lda     D_003B
         bne     @L_B3AA
         lda     D_0023
         cmp     #$0B
         beq     @L_B3AD
-        lda     D_003F
+        lda     gFlags_3F
         and     #$60
-        sta     D_003F
+        sta     gFlags_3F
 @L_B3AA:
         jmp     func_B448
 @L_B3AD:
-        bit     D_003F
+        bit     gFlags_3F
         bmi     @L_B3AA
-        lda     D_003F
+        lda     gFlags_3F
         ora     #$80
-        sta     D_003F
+        sta     gFlags_3F
         inc     D_003E
 ; clears the player graphics D_1C00-D_1FFF (PMBASE $18 at single-line resolution) and copies the line D_0650
 ; to D_0678; falls into func_B3D6
@@ -579,7 +579,7 @@ func_B3B9:
         dex
         bpl     @L_B3CD
 ; restarts D_0004 and, after func_BC98, shows variant D_003E (0-3, reset past 3): its 16-character name from D_BD22+$2F
-; ("BREAKOUT", "PROGRESSIVE", "DOUBLE", "CAVITY") into D_0600 and its byte from D_BD22+$2B into D_003D;
+; ("BREAKOUT", "PROGRESSIVE", "DOUBLE", "CAVITY") into D_0600 and its byte from D_BD22+$2B into gFlags_3D;
 ; falls into func_B407
 func_B3D6:
         lda     #$00
@@ -593,7 +593,7 @@ func_B3D6:
 @L_B3E7:
         tax
         lda     D_BD22+$2B,x
-        sta     D_003D
+        sta     gFlags_3D
         txa
         asl     a
         asl     a
@@ -710,16 +710,16 @@ func_B448:
         ldy     #$03
         lda     #$FC
 @L_B4B7:
-        sta     (D_001F),y
+        sta     (gPointer_1F),y
         dey
         bpl     @L_B4B7
-        lda     D_003D
+        lda     gFlags_3D
         and     #$60
         beq     @L_B4CB
         ldy     #$03
         lda     #$FC
 @L_B4C6:
-        sta     (D_0021),y
+        sta     (gPointer_21),y
         dey
         bpl     @L_B4C6
 @L_B4CB:
@@ -763,8 +763,8 @@ func_B448:
         ldy     #$03
         lda     #$00
 @L_B511:
-        sta     (D_001F),y
-        sta     (D_0021),y
+        sta     (gPointer_1F),y
+        sta     (gPointer_21),y
         dey
         bpl     @L_B511
         lda     D_0038
@@ -834,10 +834,10 @@ func_B448:
         sta     D_0043
         lda     #$01
         sta     SIZEP0
-        sta     D_004B
+        sta     gFlags_4B
         sta     D_007A
         lda     #$5B
-        sta     D_004F
+        sta     gChannel1AudioFrequency
         ldx     #$0F
         lda     #$00
 @L_B59B:
@@ -961,7 +961,7 @@ func_B448:
         lda     D_BD22+$130,x
         tax
 @L_B667:
-        lda     D_007D,y
+        lda     gFlags_7D,y
         sta     D_006E,x
         inx
         dey
@@ -980,7 +980,7 @@ func_B448:
         jsr     func_BC5A
         jmp     @L_BAE1
 @L_B68B:
-        lda     D_004F
+        lda     gChannel1AudioFrequency
         cmp     #$2F
         beq     @L_B6A1
         lda     #$03
@@ -991,7 +991,7 @@ func_B448:
         bcc     @L_B6A3
 @L_B69D:
         lda     #$2F
-        sta     D_004F
+        sta     gChannel1AudioFrequency
 @L_B6A1:
         lda     #$01
 @L_B6A3:
@@ -1011,15 +1011,15 @@ func_B448:
         jmp     @L_B6C4
 @L_B6C0:
         lda     #$5B
-        sta     D_004F
+        sta     gChannel1AudioFrequency
 @L_B6C4:
         ldx     #$02
 @L_B6C6:
         stx     D_003C
         lda     #$00
-        sta     D_0058
+        sta     gPointer_58
         lda     D_BD22+$188,x
-        sta     D_0059
+        sta     gPointerHi_59
         lda     D_007A,x
         bpl     @L_B6D8
         jmp     @L_BAD9
@@ -1038,10 +1038,10 @@ func_B448:
         lda     RANDOM
         and     #$03
         ora     #$01
-        sta     D_0086,x
+        sta     gFlags_86,x
         lda     #$00
         sta     D_0089,x
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$20
         beq     @L_B707
         lda     #$04
@@ -1052,23 +1052,23 @@ func_B448:
         bne     @L_B711
         jmp     @L_B86A
 @L_B711:
-        lda     D_007D,x
+        lda     gFlags_7D,x
         rol     a
         bpl     @L_B724
         cpx     #$00
         bne     @L_B724
-        bit     D_003D
+        bit     gFlags_3D
         bvc     @L_B724
         lda     #$01
         sta     D_007B
         inc     D_0047
 @L_B724:
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$3F
-        sta     D_007D,x
+        sta     gFlags_7D,x
         lda     D_0046
         bne     @L_B79B
-        lda     D_003D
+        lda     gFlags_3D
         bmi     @L_B79B
         beq     @L_B73E
         dec     D_0049
@@ -1083,24 +1083,24 @@ func_B448:
         ldx     D_003B
         lda     D_0062,x
         sta     D_0046
-        lda     D_003D
+        lda     gFlags_3D
         and     #$20
         beq     @L_B79B
         lda     D_007A
         bpl     @L_B77C
         lda     #>D_0092
-        sta     D_0053
+        sta     gPointerHi_53
         lda     #<D_0092
-        sta     D_0052
+        sta     gPointer_52
 @L_B75E:
         ldy     D_003C
-        lda     (D_0052),y
+        lda     (gPointer_52),y
         ldy     #$00
-        sta     (D_0052),y
+        sta     (gPointer_52),y
         sec
-        lda     D_0052
+        lda     gPointer_52
         sbc     #$03
-        sta     D_0052
+        sta     gPointer_52
         cmp     #<D_007A
         bcs     @L_B75E
         ldx     D_003C
@@ -1118,17 +1118,17 @@ func_B448:
         lda     D_BD22+$18B,x
         sta     D_0080,x
         lda     #$20
-        sta     D_007D,x
+        sta     gFlags_7D,x
 @L_B78F:
         dex
         bpl     @L_B77E
         ldx     #$00
         stx     D_003C
         lda     D_BD22+$188,x
-        sta     D_0059
+        sta     gPointerHi_59
 @L_B79B:
         ldx     D_003C
-        lda     D_0086,x
+        lda     gFlags_86,x
         and     #$01
         bne     @L_B7A5
         beq     @L_B80B
@@ -1141,7 +1141,7 @@ func_B448:
         clc
         adc     #$01
         bmi     @L_B7C2
-        bit     D_004B
+        bit     gFlags_4B
         bmi     @L_B7B9
         lsr     a
 @L_B7B9:
@@ -1163,7 +1163,7 @@ func_B448:
         tya
         and     #$02
         eor     #$02
-        sta     D_0086,x
+        sta     gFlags_86,x
         lda     D_0089,x
         cmp     #$0C
         bcc     @L_B7E5
@@ -1178,7 +1178,7 @@ func_B448:
         lda     D_0089,x
         cmp     #$0C
         bcs     @L_B7F5
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$20
         bne     @L_B7F5
         inc     D_0089,x
@@ -1192,7 +1192,7 @@ func_B448:
         ora     D_0095
         asl     a
         sta     D_0092,x
-        bit     D_003D
+        bit     gFlags_3D
         bpl     @L_B80B
         dec     D_0043
         bmi     @L_B80E
@@ -1216,21 +1216,21 @@ func_B448:
         sta     D_0043
         ldx     D_003B
         lda     D_BD22+$128,x
-        sta     D_0056
+        sta     gPointer_56
         lda     D_BD22+$12C,x
-        sta     D_0057
+        sta     gPointerHi_57
         ldy     #$38
 @L_B835:
-        lda     (D_0056),y
+        lda     (gPointer_56),y
         tax
         iny
-        lda     (D_0056),y
+        lda     (gPointer_56),y
         iny
         iny
-        sta     (D_0056),y
+        sta     (gPointer_56),y
         dey
         txa
-        sta     (D_0056),y
+        sta     (gPointer_56),y
         tya
         sec
         sbc     #$04
@@ -1248,17 +1248,17 @@ func_B448:
         sty     D_0044
 @L_B85E:
         ldy     #$01
-        sta     (D_0056),y
+        sta     (gPointer_56),y
         lsr     a
         lsr     a
         dey
-        sta     (D_0056),y
+        sta     (gPointer_56),y
         jsr     func_BBAD
 @L_B86A:
         ldx     D_003C
         lda     D_007A,x
         bne     @L_B876
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$C0
         beq     @L_B879
 @L_B876:
@@ -1281,7 +1281,7 @@ func_B448:
         tay
         iny
         lda     #$02
-        sta     D_0053
+        sta     gPointerHi_53
         sec
         lda     D_008C,x
         sbc     D_001A
@@ -1294,16 +1294,16 @@ func_B448:
         clc
         adc     #$08
         asl     a
-        rol     D_0053
+        rol     gPointerHi_53
         asl     a
-        rol     D_0053
+        rol     gPointerHi_53
         asl     a
-        rol     D_0053
-        sta     D_0052
-        lda     (D_0052),y
+        rol     gPointerHi_53
+        sta     gPointer_52
+        lda     (gPointer_52),y
         cmp     #$FE
         beq     @L_B8E8
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$20
         beq     @L_B876
         tya
@@ -1326,12 +1326,12 @@ func_B448:
         lda     D_0045
         bne     @L_B8EE
         lda     #$80
-        sta     D_007D,x
+        sta     gFlags_7D,x
         inc     D_0047
 @L_B8E5:
         jmp     @L_B9FA
 @L_B8E8:
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$20
         beq     @L_B926
 @L_B8EE:
@@ -1365,9 +1365,9 @@ func_B448:
         and     #$02
 @L_B91B:
         ldx     D_003C
-        and     D_0086,x
+        and     gFlags_86,x
         ora     D_0096
-        sta     D_0086,x
+        sta     gFlags_86,x
         jmp     @L_B9FA
 @L_B926:
         lda     #$00
@@ -1396,9 +1396,9 @@ func_B448:
         bne     @L_B946
 @L_B951:
         ldy     D_003C
-        lda     D_0086,y
+        lda     gFlags_86,y
         and     #$01
-        sta     D_00A0,x
+        sta     gFlags_A0,x
         lda     #$05
         sta     D_00A8,x
         txa
@@ -1406,25 +1406,25 @@ func_B448:
         tax
         lda     D_0099
         clc
-        adc     D_0052
+        adc     gPointer_52
         sta     D_00B0,x
         lda     #$00
-        adc     D_0053
+        adc     gPointerHi_53
         sta     D_00B1,x
 @L_B96E:
         ldx     D_003C
         lda     D_0095
         cmp     #$04
         bcs     @L_B97C
-        lda     D_0086,x
+        lda     gFlags_86,x
         and     #$02
-        sta     D_0086,x
+        sta     gFlags_86,x
 @L_B97C:
         dec     D_0046
         ldy     #$FF
         ldx     D_0095
         lda     #$07
-        bit     D_003D
+        bit     gFlags_3D
         bmi     @L_B99C
         cpx     #$20
         bcc     @L_B9B0
@@ -1466,12 +1466,12 @@ func_B448:
         adc     #$00
         sta     D_004E
         ldx     D_003C
-        lda     D_0086,x
+        lda     gFlags_86,x
         eor     #$01
-        sta     D_0086,x
-        lda     D_007D,x
+        sta     gFlags_86,x
+        lda     gFlags_7D,x
         ora     #$80
-        sta     D_007D,x
+        sta     gFlags_7D,x
         cpy     #$00
         beq     @L_B9FA
         lda     #$10
@@ -1497,14 +1497,14 @@ func_B448:
         lda     M1PL
         and     D_BD22+$1C3,x
         beq     @L_BA1D
-        lda     D_0086,x
+        lda     gFlags_86,x
         ora     #$02
         bne     @L_BA16
 @L_BA12:
-        lda     D_0086,x
+        lda     gFlags_86,x
         and     #$01
 @L_BA16:
-        sta     D_0086,x
+        sta     gFlags_86,x
         lda     #$A8
         sta     AUDC2
 @L_BA1D:
@@ -1514,16 +1514,16 @@ func_B448:
         bcs     @L_BA4F
         lda     #$A8
         sta     AUDC2
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$7F
-        sta     D_007D,x
-        lda     D_0086,x
+        sta     gFlags_7D,x
+        lda     gFlags_86,x
         ora     #$01
-        sta     D_0086,x
+        sta     gFlags_86,x
         lda     #$00
         sta     SIZEP0
         lda     #$FF
-        sta     D_004B
+        sta     gFlags_4B
         lda     RANDOM
         and     #$07
         bne     @L_BA4F
@@ -1536,7 +1536,7 @@ func_B448:
         ldx     D_003C
         lda     #$00
         jsr     func_BC8D
-        bit     D_003D
+        bit     gFlags_3D
         bpl     @L_BA83
         lda     D_004C
         ldx     D_003C
@@ -1558,9 +1558,9 @@ func_B448:
         and     D_0095
         bne     @L_BA83
         ldx     D_003C
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$7F
-        sta     D_007D,x
+        sta     gFlags_7D,x
 @L_BA83:
         ldx     D_003C
         inc     D_008F,x
@@ -1575,7 +1575,7 @@ func_B448:
         lda     D_BD22+$160,y
         adc     D_009B
         sta     D_0097
-        lda     D_0086,x
+        lda     gFlags_86,x
         and     #$01
         beq     @L_BAB5
         clc
@@ -1595,7 +1595,7 @@ func_B448:
         sta     D_008C,x
         lda     #$C0
         jsr     func_BC8D
-        lda     D_0086,x
+        lda     gFlags_86,x
         and     #$02
         beq     @L_BACF
         sec
@@ -1643,7 +1643,7 @@ func_BAE5:
         bne     @L_BAFD
         lda     #$01
         sta     SIZEP0
-        sta     D_004B
+        sta     gFlags_4B
         ldx     D_003B
         lda     D_005A,x
         sta     D_004C
@@ -1658,7 +1658,7 @@ func_BAE5:
         tax
 @L_BB28:
         lda     D_006E,x
-        sta     D_007D,y
+        sta     gFlags_7D,y
         inx
         dey
         bpl     @L_BB28
@@ -1666,13 +1666,13 @@ func_BAE5:
         sta     D_0047
         ldx     D_003B
         lda     D_BD22+$128,x
-        sta     D_0052
+        sta     gPointer_52
         lda     D_BD22+$12C,x
-        sta     D_0053
+        sta     gPointerHi_53
         ldy     #$34
         lda     #$00
 @L_BB45:
-        sta     (D_0052),y
+        sta     (gPointer_52),y
         iny
         cpy     #$40
         bcc     @L_BB45
@@ -1697,15 +1697,15 @@ func_BAE5:
         rts
 @L_BB70:
         clc
-        lda     D_0052
+        lda     gPointer_52
         adc     #$10
-        sta     D_0052
-        lda     D_0053
+        sta     gPointer_52
+        lda     gPointerHi_53
         adc     #$00
-        sta     D_0053
+        sta     gPointerHi_53
         rts
 ; adds one to player D_003B's four-digit count in the line D_0650 (digits $90-$99: $10-$19 with colour bits $80),
-; probably the score, carrying into the digit before; then a pure tone at volume 8 ($A8) on channel 1 at frequency D_004F
+; probably the score, carrying into the digit before; then a pure tone at volume 8 ($A8) on channel 1 at frequency gChannel1AudioFrequency
 func_BB7E:
         ldy     #$03
         lda     D_003B
@@ -1731,7 +1731,7 @@ func_BB7E:
 @L_BBA2:
         lda     #$A8
         sta     AUDC1
-        lda     D_004F
+        lda     gChannel1AudioFrequency
         sta     AUDF1
         rts
 ; draws player D_003B's wall from its 64-byte record: each two-byte row's 14 bits become $FE (a brick) or 0 on two
@@ -1739,24 +1739,24 @@ func_BB7E:
 func_BBAD:
         ldx     D_003B
         lda     D_BD22+$128,x
-        sta     D_0056
+        sta     gPointer_56
         lda     D_BD22+$12C,x
-        sta     D_0057
+        sta     gPointerHi_57
         lda     #>D_1000
-        sta     D_0053
-        sta     D_0055
+        sta     gPointerHi_53
+        sta     gPointerHi_55
         lda     #<(D_1000+$40)
-        sta     D_0052
+        sta     gPointer_52
         lda     #<(D_1000+$50)
-        sta     D_0054
+        sta     gPointer_54
         ldy     #$00
         sty     D_0098
 @L_BBCB:
         ldy     D_0098
-        lda     (D_0056),y
+        lda     (gPointer_56),y
         sta     D_0050
         iny
-        lda     (D_0056),y
+        lda     (gPointer_56),y
         sta     D_0051
         iny
         sty     D_0098
@@ -1768,23 +1768,23 @@ func_BBAD:
         bcc     @L_BBE5
         lda     #$FE
 @L_BBE5:
-        sta     (D_0052),y
-        sta     (D_0054),y
+        sta     (gPointer_52),y
+        sta     (gPointer_54),y
         dey
         bne     @L_BBDB
         clc
-        lda     D_0052
+        lda     gPointer_52
         adc     #$20
-        sta     D_0052
+        sta     gPointer_52
         bcc     @L_BBF7
-        inc     D_0053
+        inc     gPointerHi_53
 @L_BBF7:
         clc
-        lda     D_0054
+        lda     gPointer_54
         adc     #$20
-        sta     D_0054
+        sta     gPointer_54
         bcc     @L_BC02
-        inc     D_0055
+        inc     gPointerHi_55
 @L_BC02:
         lda     D_0098
         cmp     #$40
@@ -1798,9 +1798,9 @@ func_BC09:
         sta     D_0062,x
         stx     D_0097
         lda     D_BD22+$128,x
-        sta     D_0056
+        sta     gPointer_56
         lda     D_BD22+$12C,x
-        sta     D_0057
+        sta     gPointerHi_57
         lda     D_BD22+$130,x
         sta     D_0098
         tax
@@ -1809,7 +1809,7 @@ func_BC09:
         sta     D_006F,x
         sta     D_0070,x
         ldx     #$00
-        lda     D_003D
+        lda     gFlags_3D
         bmi     @L_BC43
         ldx     #$20
         and     #$20
@@ -1826,26 +1826,26 @@ func_BC09:
         ldy     #$00
 @L_BC45:
         lda     D_BD22+$1D5,x
-        sta     (D_0056),y
+        sta     (gPointer_56),y
         iny
         inx
         cpy     #$20
         bcc     @L_BC45
         lda     #$00
 @L_BC52:
-        sta     (D_0056),y
+        sta     (gPointer_56),y
         iny
         cpy     #$40
         bcc     @L_BC52
         rts
-; readies balls 2 to 0: a ball whose D_007D has bit 5 (one of CAVITY's waiting balls) goes back to its pocket at the x
-; from D_BD22+$18B; any other gets a random x from $4B to $B3 and D_007D $C0, and stays out of play ($FF) until served
+; readies balls 2 to 0: a ball whose gFlags_7D has bit 5 (one of CAVITY's waiting balls) goes back to its pocket at the x
+; from D_BD22+$18B; any other gets a random x from $4B to $B3 and gFlags_7D $C0, and stays out of play ($FF) until served
 func_BC5A:
         ldx     #$02
 @L_BC5C:
         lda     #$FF
         sta     D_007A,x
-        lda     D_007D,x
+        lda     gFlags_7D,x
         and     #$20
         beq     @L_BC75
         lda     #$01
@@ -1853,7 +1853,7 @@ func_BC5A:
         lda     D_BD22+$18B,x
         sta     D_0080,x
         lda     #$20
-        sta     D_007D,x
+        sta     gFlags_7D,x
         bne     @L_BC89
 @L_BC75:
         lda     RANDOM
@@ -1866,19 +1866,19 @@ func_BC5A:
         adc     #$4B
         sta     D_0080,x
         lda     #$C0
-        sta     D_007D,x
+        sta     gFlags_7D,x
 @L_BC89:
         dex
         bpl     @L_BC5C
         rts
-; stores A in three bytes in a row through the pointer D_0058, from the offset D_008C,x
+; stores A in three bytes in a row through the pointer gPointer_58, from the offset D_008C,x
 func_BC8D:
         ldy     D_008C,x
-        sta     (D_0058),y
+        sta     (gPointer_58),y
         iny
-        sta     (D_0058),y
+        sta     (gPointer_58),y
         iny
-        sta     (D_0058),y
+        sta     (gPointer_58),y
         rts
 ; shows ball number A (0-5, kept in D_0048) beside the left wall: with 0 it first refills D_1B66-D_1BAA with $0F, the
 ; side walls' missile bits; then it ORs the digit's five rows from D_BD22+$B2 (five bytes per digit) into the missile 2
@@ -1915,7 +1915,7 @@ func_BC98:
         rts
 ; shrinks broken bricks: of eight slots (D_00A8,x counting 5 down to 0), the even or odd ones by D_0038's low bit each
 ; frame write the next narrower brick byte from D_BD22+$23D and +$243 to the brick's two lines through D_00B0,x;
-; bit 0 of D_00A0,x (the ball's direction when it broke the brick) picks which line leads
+; bit 0 of gFlags_A0,x (the ball's direction when it broke the brick) picks which line leads
 func_BCC7:
         lda     D_0038
         and     #$01
@@ -1930,33 +1930,33 @@ func_BCC7:
         asl     a
         tax
         lda     D_00B0,x
-        sta     D_009E
+        sta     gPointer_9E
         lda     D_00B1,x
-        sta     D_009F
+        sta     gPointerHi_9F
         ldx     D_0099
-        lda     D_00A0,x
+        lda     gFlags_A0,x
         and     #$01
         bne     @L_BD00
         lda     D_BD22+$23D,y
         sty     D_009A
         ldy     #$00
-        sta     (D_009E),y
+        sta     (gPointer_9E),y
         ldy     D_009A
         lda     D_BD22+$243,y
         sty     D_009A
         ldy     #$10
-        sta     (D_009E),y
+        sta     (gPointer_9E),y
         jmp     @L_BD14
 @L_BD00:
         lda     D_BD22+$243,y
         sty     D_009A
         ldy     #$00
-        sta     (D_009E),y
+        sta     (gPointer_9E),y
         ldy     D_009A
         lda     D_BD22+$23D,y
         sty     D_009A
         ldy     #$10
-        sta     (D_009E),y
+        sta     (gPointer_9E),y
 @L_BD14:
         ldy     D_009A
         dey

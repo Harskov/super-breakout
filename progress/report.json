@@ -17,12 +17,12 @@
    "id": "core",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "matched_code": 971,
+    "matched_code": 818,
     "matched_code_percent": 100.0,
-    "matched_functions": 13,
+    "matched_functions": 12,
     "matched_functions_percent": 100.0,
-    "total_code": 971,
-    "total_functions": 13
+    "total_code": 818,
+    "total_functions": 12
    },
    "name": "core"
   },
@@ -30,12 +30,12 @@
    "id": "platform",
    "measures": {
     "fuzzy_match_percent": 100.0,
-    "matched_code": 586,
+    "matched_code": 739,
     "matched_code_percent": 100.0,
-    "matched_functions": 4,
+    "matched_functions": 5,
     "matched_functions_percent": 100.0,
-    "total_code": 586,
-    "total_functions": 4
+    "total_code": 739,
+    "total_functions": 5
    },
    "name": "platform"
   }
@@ -56,17 +56,17 @@
    "functions": [
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_B000",
+     "name": "CartridgeStart",
      "size": 320
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_B140",
+     "name": "DisplayListInterruptHandler",
      "size": 45
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_B16D",
+     "name": "KeyboardDeferredHandler",
      "size": 12
     },
     {
@@ -76,7 +76,7 @@
     },
     {
      "fuzzy_match_percent": 100.0,
-     "name": "func_B17F",
+     "name": "VerticalBlankDeferredHandler",
      "size": 209
     },
     {
