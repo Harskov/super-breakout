@@ -10,10 +10,10 @@ The project serves four purposes — preservation, recompilation, porting and le
 | M4 | Core | current | 6/13 core functions matched; FORMATS.md present |
 | M5 | Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
 | M6 | Complete | later | 11/20 game functions matched; check ok=True |
-| M7 | Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-11-30T12:58:35Z) |
+| M7 | Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-11-30T13:24:43Z) |
 | M8 | Behaviour-verified | not required | last behaviour compare ok=None at never |
 | M9 | Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 11; named types with two layouts: 0 |
-| M10 | Designed | later | no design document yet |
+| M10 | Designed | later | GAME-DESIGN-DOCUMENT.md Draft; gdd.py check ok=True; coverage current |
 
 Readability debt: 0 function(s) carry a `// !FAKE:` body and 0 carry a lint finding (see CONTRIBUTING.md); a pull request that replaces one with plain source that still matches is welcome.
 

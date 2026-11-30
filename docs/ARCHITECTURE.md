@@ -39,8 +39,10 @@ and calls `func_B250`, then `func_BCC7`. So the game runs once per frame, after 
 
 ## The state machine
 
-`func_B250` takes the key from $0024 each frame (and sets $0024 to $FF) into $0023. Bits 5-7 of $003F latch a key until it
-is released, so one press acts once:
+`func_B250` takes the key from $0024 each frame (and sets $0024 to $FF) into $0023. Bits 5-7 of $003F latch a key until
+another value comes in; since the no-key value $FF comes in every frame, that latch re-arms a frame later, and what makes one
+press act once is the keypad handler's 10-frame rule. None of the keys is limited to the opening: during player 1's turn in a
+game, $0A and $0B end the game, and $0C restarts at any time.
 
 - $0E resets to the opening state: the player count $0040, the variant $003E and the play flags are cleared and the text
   rewritten through `func_B33F` (probably the 5200's Reset key).
