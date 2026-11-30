@@ -1,21 +1,21 @@
 name	unit	kind	status	label	evidence
-func_B000	code_B000	function	asm	platform	the cartridge's start vector (GOCART, $BFFE) points at it
-func_B140	code_B000	function	asm	platform	its address is stored to the interrupt vector VDSLST
-func_B16D	code_B000	function	asm	platform	its address is stored to the interrupt vector VKYBDF
-func_B179	code_B000	function	asm	core	called from func_B140; it touches no audio or display register
-func_B17F	code_B000	function	asm	platform	its address is stored to the interrupt vector VVBLKD
+func_B000	code_B000	function	matched	platform	the cartridge's start vector (GOCART, $BFFE) points at it
+func_B140	code_B000	function	matched	platform	its address is stored to the interrupt vector VDSLST
+func_B16D	code_B000	function	matched	platform	its address is stored to the interrupt vector VKYBDF
+func_B179	code_B000	function	matched	core	called from func_B140; it touches no audio or display register
+func_B17F	code_B000	function	matched	platform	its address is stored to the interrupt vector VVBLKD
 func_B250	code_B000	function	asm	core	called from func_B000; it touches no audio or display register
-func_B33F	code_B000	function	asm	core	called from func_B000, func_B250; it touches no audio or display register
-func_B39A	code_B000	function	asm	core	called from func_B250; it touches no audio or display register
-func_B3B9	code_B000	function	asm	core	called from func_B33F; it touches no audio or display register
-func_B3D6	code_B000	function	asm	core	called from func_B33F; it touches no audio or display register
+func_B33F	code_B000	function	matched	core	called from func_B000, func_B250; it touches no audio or display register
+func_B39A	code_B000	function	matched	core	called from func_B250; it touches no audio or display register
+func_B3B9	code_B000	function	matched	core	called from func_B33F; it touches no audio or display register
+func_B3D6	code_B000	function	matched	core	called from func_B33F; it touches no audio or display register
 func_B407	code_B000	function	asm	audio	it stores to POKEY's AUDF1 at $B427
 func_B448	code_B000	function	asm	audio	it stores to POKEY's AUDC1 at $B44A
 func_BAE5	code_B000	function	asm	core	called from func_B407, func_B448; it touches no audio or display register
-func_BB7E	code_B000	function	asm	audio	it stores to POKEY's AUDC1 at $BBA4
+func_BB7E	code_B000	function	matched	audio	it stores to POKEY's AUDC1 at $BBA4
 func_BBAD	code_B000	function	asm	core	called from func_B448, func_BAE5; it touches no audio or display register
 func_BC09	code_B000	function	asm	core	called from func_B407, func_B448; it touches no audio or display register
 func_BC5A	code_B000	function	asm	core	called from func_B407, func_B448; it touches no audio or display register
-func_BC8D	code_B000	function	asm	core	called from func_B448; it touches no audio or display register
+func_BC8D	code_B000	function	matched	core	called from func_B448; it touches no audio or display register
 func_BC98	code_B000	function	asm	core	called from func_B250, func_B3D6, func_B448; it touches no audio or display register
 func_BCC7	code_B000	function	asm	core	called from func_B000; it touches no audio or display register

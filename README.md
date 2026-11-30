@@ -25,19 +25,19 @@ with AI assistance, and accepted only when the pinned toolchain rebuilt it to ma
 
 ## Progress
 
-**0 of 20 game functions are matched** (0 of 3,362 bytes of code, 0.0 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; 20 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
+**11 of 20 game functions are matched** (850 of 3,362 bytes of code, 25.28 %). 0 of the matched and 0 of all game functions carry a name whose evidence a script checked; so do 0 of 122 globals the matched code reaches; 20 functions carry a subsystem label. Every name and its evidence: [docs/NAMES.md](docs/NAMES.md).
 
 | Milestone | Status | Exit judged on |
 |---|---|---|
 | M1 Contributable | done | public-build.json ok=True; matched outside their unit: 0 |
 | M2 Identified | done | name pass closed: True; unlabelled game functions: 0; review pending: 0 |
-| M3 Platform boundary | current | 0/4 platform functions matched; PLATFORM.md present |
-| M4 Core | later | 0/13 core functions matched; FORMATS.md missing |
+| M3 Platform boundary | done | 4/4 platform functions matched; PLATFORM.md present |
+| M4 Core | current | 6/13 core functions matched; FORMATS.md missing |
 | M5 Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
-| M6 Complete | later | 0/20 game functions matched; check ok=True |
-| M7 Documented | later | docs.py check on the tree as it stands: 6 gap(s), first: docs/ARCHITECTURE.md missing; no game function matched yet; last recorded ok=None (never run) |
+| M6 Complete | later | 11/20 game functions matched; check ok=True |
+| M7 Documented | later | docs.py check on the tree as it stands: 7 gap(s), first: 11 matched function(s) without a purpose line: ['func_B000', 'func_B140', 'func_B16D', 'func_B179', 'func_B17F']; last recorded ok=None (never run) |
 | M8 Behaviour-verified | not required | last behaviour compare ok=None at never |
-| M9 Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
+| M9 Reverse-engineered | later | names without checked evidence: 0; matches since the last name pass: 11; named types with two layouts: 0 |
 | M10 Designed | later | no design document yet |
 
 The milestones and why they come in this order: [ROADMAP.md](ROADMAP.md).
