@@ -34,7 +34,7 @@ lists what each function does as far as it has been read.
 - `func_BC5A` — readies the three balls: a waiting CAVITY ball goes back to its pocket at the x from `D_BD22+$18B`; any other
   gets a random x from $4B to $B3 and stays out of play until served.
 - `func_BAE5` — starts a player's turn: selects that player's controller in `CONSOL` once the start tune is over, clears
-  the balls' graphics, widens the paddle, restores the player's saved state and wall, and colours the player's score.
+  the balls' graphics, widens the paddle, restores the player's saved state and wall, and sets bit 7 of the player's score digits, the third playfield colour, whose shadow holds the same $0A as plain text.
   The 14 bytes after its return, a routine adding $10 to the pointer at $0052, are reached by no code.
 
 ## Evidence

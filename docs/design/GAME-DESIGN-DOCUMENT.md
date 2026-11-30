@@ -4,15 +4,16 @@
 |---|---|
 | **Document** | Game Design Document (GDD), retrospective |
 | **Game** | Super Breakout (Atari 5200) |
-| **Version** | 0.2, 2026-11-30 |
+| **Version** | 0.3, 2026-11-30 |
 | **Status** | Draft |
-| **Coverage** | 11 of 20 game functions matched; last name pass 2026-10-30T15:39:04Z |
+| **Coverage** | 19 of 20 game functions matched; last name pass 2026-10-30T15:39:04Z |
 | **Source of truth** | The matched source in `src/` and the original's records. Where this document and the source disagree, the source wins |
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-30 | Skeleton |
 | 0.2 | 2026-11-30 | First Draft: every section from a reading of the whole cartridge's code and data; the play routine read from its bytes |
+| 0.3 | 2026-11-30 | Coverage at 19 of 20 matched: every function but the play routine is matched source now; section 1 says so |
 
 **Contents.** [1 About this document](#1-about-this-document) · [2 One-page design](#2-one-page-design) ·
 [3 Game concept](#3-game-concept) · [4 Core gameplay](#4-core-gameplay) · [5 Player character and controls](#5-player-character-and-controls) ·
@@ -59,10 +60,9 @@ repository publishes no game assets. Diagrams are Mermaid source, not rendered h
 | The key handling and text lines | [core.md](../core.md) |
 | The play routine and the sounds | [audio.md](../audio.md) |
 
-**How far this Draft reaches.** The rules below come from the whole cartridge's code. Part of it is matched source; `func_B250`,
-`func_B407`, the play routine `func_B448` and the helpers `func_BAE5`, `func_BBAD`, `func_BC09`, `func_BC5A`, `func_BC98` and
-`func_BCC7` are still reference lines in `src/code_B000.s`, and what this document says of them is read from their bytes in the
-original. Section 16 lists what that
+**How far this Draft reaches.** The rules below come from the whole cartridge's code. All of it is matched source except the play
+routine `func_B448`, which is still a reference line in `src/code_B000.s`; what this document says of it is read from its
+bytes in the original. Section 16 lists what that
 reading could not settle.
 
 ---
@@ -144,7 +144,8 @@ The objective at every scale is points: per brick, per ball, per game. There is 
 the game always ends by running out of balls.
 
 - **Per brick:** 1, 3, 5 or 7 points by the brick's row tier, multiplied by the balls in play (section 6.2).
-- **Per ball:** keep at least one ball in play as long as possible. A ball's turn ends when no ball is left in play.
+- **Per ball:** keep at least one ball in play as long as possible. A ball's turn ends when no ball is left in play and
+  the points still pending have counted into the score.
 - **Per game:** five balls per player. The ball number shows as a digit beside the playfield (`func_BC98`).
 - **Win and lose:** no win state. The last ball lost on the fifth round ends the game; each player's score then earns one
   of eight words from OOPS to BEST (section 11.3).
@@ -213,9 +214,9 @@ active player.
 ### 5.3 Movement
 
 Two modes, chosen at each start, when the tune's fourth note plays: if controller 1's horizontal reading is then anything but
-$E4, that reading becomes the stick's rest value and the paddle **moves by** a quarter of the stick's offset from it each frame;
-at $E4 the paddle **follows** the reading directly. If controller 1 reads $E4 again when the tune ends, the paddle is not
-drawn for that game. The fourth-note reading is taken while `CONSOL` is still 0, before the game writes $04 to it. In the follow mode the reading's distance from the middle of the highest
+$E4, that reading becomes the stick's rest value and the paddle **moves by** a quarter of controller 1's offset from it each
+frame; at $E4 the paddle **follows** the active player's own controller directly. Separately, if controller 1 reads $E4 when
+the tune ends, the paddle is not drawn for that game, in either mode. The fourth-note reading is taken while `CONSOL` is still 0, before the game writes $04 to it. In the follow mode the reading's distance from the middle of the highest
 and lowest readings seen so far is limited to $50 either way, small changes (under 2) are ignored, and the result is scaled
 by 11/16 (Derived from the code's `x - x/4 - x/16`) before $47 is added: so the paddle's left edge spans about $47 to $B5
 before the right-hand limit applies (Derived: $47 + 160 × 11/16). The side walls stand at $40 and $B7 (`HPOSM0`, `HPOSM1`
@@ -231,7 +232,7 @@ balls that wait in pockets. All are in the play routine `func_B448` and its help
 ### 6.1 Ball movement and speed
 
 Each ball moves every frame by a vertical and a horizontal step read from two tables (`D_BD22+$138`, `D_BD22+$160`), chosen by
-the ball's speed step, its angle and a four-frame phase. On a PAL console every step is one larger (`func_B000` sets $009B
+the ball's speed step, its angle and a four-frame phase. On the second settings table (probably a PAL console's) every step is one larger (`func_B000` sets $009B
 to 1 there); that this makes up for the slower frame rate is Inferred.
 
 - **Angle.** Where the ball meets the paddle sets it: its position along the paddle is read as one of four zones, the
@@ -279,14 +280,16 @@ points a second, 30 when fast, at 60 frames a second).
 ### 6.3 Turns, balls and players
 
 Each player has five balls, played in rounds: player 1's ball, then player 2's, and so on, then everyone's second ball. A
-ball's turn ends when no ball is left in play; the next player then sees `PLAYER n UP` and serves. Each player's wall, the
+ball's turn ends when no ball is left in play and the pending points have counted out (the turn-end test is skipped while
+any are pending); the next player then sees `PLAYER n UP` and serves. Each player's wall, the
 pieces of state the variant needs and the remaining-brick count are kept for them between turns (`func_B448` saves them,
 `func_BAE5` restores them). When the last player's fifth ball ends, the game ends.
 
 ### 6.4 Renewing the wall
 
-A count of the bricks left (112, or 104 in CAVITY) falls with every brick. When it reaches zero, the next return off the
-paddle brings a new wall:
+A count of the bricks left (112, or 104 in CAVITY) falls with every brick. When it reaches zero, the next contact of a ball with
+the paddle brings a new wall, whichever way the ball is moving (in DOUBLE and CAVITY a ball rising through the upper paddle
+counts):
 
 - **BREAKOUT:** every time.
 - **DOUBLE and CAVITY:** twice per player, so three walls in all; after that the empty playfield stays empty.
@@ -295,14 +298,14 @@ paddle brings a new wall:
 
 ### 6.5 Balls in pockets
 
-In CAVITY the wall has two pockets, and two of the three balls wait inside them whenever the player's wall is new: at the
-start of the game and after each renewal. The wall and its waiting balls are set up on the opening screen too, so in
+In CAVITY the wall has two pockets, and at the start of the game two of the three balls wait inside them. At each renewal
+the pockets are refilled only with balls that are out of play, so a freed ball still in play stays free. The wall and its waiting balls are set up on the opening screen too, so in
 CAVITY the two balls already move in their pockets before a game starts. A waiting ball moves and rebounds off the bricks around it without breaking them,
 and does not count as in play. Once it gets outside its pocket it is free: it counts as a ball in play (raising the
 multiplier) and, once it has touched the paddle or the top wall, breaks bricks like any other, and once lost it does not return to its pocket until the wall is renewed.
 At a renewal the ball that made the return plays on, and the balls not in play go back into the pockets.
 
-In DOUBLE the second ball enters play at the first ball's first return in the turn.
+In DOUBLE the second ball enters play at the first ball's first contact with the paddle in the turn.
 
 ### 6.6 Who can be hurt by what
 
@@ -356,7 +359,9 @@ written here, not generated.
 ### 10.1 Structure
 
 The wall area is 32 rows of 14 bricks; a variant's 32-byte pattern fills its top 16 rows and the rest starts empty. In
-PROGRESSIVE a row moved past row 29 is lost, and rows 26 to 31 are cleared at each of the player's turns (`func_BAE5`).
+PROGRESSIVE a row moved past row 29 is lost, and rows 26 to 31 are cleared at each of the player's turns (`func_BAE5`). So its
+bricks never come down to the paddle (Derived: row k starts at line $1D + 5k, so row 29 at line $AE, 174; the paddle is at
+line $CC, 204).
 
 | Variant | Rows with bricks | Bricks | Extras |
 |---|---|---|---|
@@ -376,7 +381,7 @@ PROGRESSIVE a row moved past row 29 is lost, and rows 26 to 31 are cleared at ea
 
 ### 10.3 Pacing
 
-Only PROGRESSIVE changes during a ball's play. Its wall moves down after 8 returns, then after every 4 for the next four
+Only PROGRESSIVE's wall changes gradually during a ball's play (the others are replaced whole at a renewal). Its wall moves down after 8 returns, then after every 4 for the next four
 moves, then after every 2 for ten moves, and from then on at every return (Derived from the table at `D_BD22+$1B2`: 7, 3, 3,
 3, 3, then ten 1s, then 0, each the returns minus one). Breaking a brick in the two highest-scoring tiers brings the next move
 forward to the next return and, if the schedule is slower, moves it on to a move every 2 returns; this happens once per
@@ -413,8 +418,8 @@ changes between states is the text and whether the paddle is drawn.
 | Start | the eight-note tune | the first serve |
 | Serve | `PLAYER n UP` with the active player's number | the fire button serves |
 | Play | the wall, the balls, the paddle, the scores | the next serve, or game over; on player 1's turn $0A or $0B ends the game; $0C restarts |
-| Paused (key $0D, while the first ball is in play) | play stops, the picture stays | key $0D again |
-| Game over | `GAME OVER` and the scores, which alternate with each player's rating word | key $0C starts again |
+| Paused (key $0D, while the first ball is in play) | play stops; bricks already shrinking finish shrinking | key $0D again |
+| Game over | `GAME OVER`; the third text line alternates between the scores and each player's rating word, while the fifth keeps the scores | key $0C starts again |
 
 Between games the score line alternates every 128 frames with a second line kept at $0678, which holds the rating words after
 a game and the copyright line at power-on and after Reset (Derived: about 2.1 seconds each at 60 frames a second, from bit 7
@@ -424,29 +429,33 @@ of the frame count $0038). Holding a fire button between games colours that play
 ### 11.2 The in-game display
 
 ```text
-+------------------------------+
-|   (empty rows)               |
-|   [ rows of bricks ]         |
-|                              |
-|            o                 |
-|          ====                |
-+------------------------------+
-  PLAYER 1 UP / variant name
-  ONE PLAYER
-     0    0    0    0          (one place per player; leading digits blank)
+  top wall
+  (empty rows)
+  [ rows of bricks ]
+  (empty rows)               o
+  text line 1 ($0600): PLAYER 1 UP / variant name / GAME OVER
+  text line 2 ($0614): ONE PLAYER          ====   (the paddle's height)
+  text line 3 ($0628): scores, or the ratings      (the bottom edge's height)
+  text line 4 ($063C): blank, or the copyright line
+  text line 5 ($0650):    0    0    0    0
 ```
 
-- **Scores:** four digits per player, five characters apart; the active player's digits are in another colour (bit 7 set by
-  `func_BAE5`).
+- **Scores:** four digits per player, five characters apart. `func_BAE5` sets bit 7 of the active player's digits, which
+  selects the third playfield colour; its shadow $000E holds $0A, the same value the seventh band gives plain text, so the
+  active player's digits are not set apart by colour. The fire-button bit $40 between games selects the second colour ($66).
 - **Ball number:** a digit from 1 to 5 drawn beside the left wall with missiles 2 and 3 (`func_BC98`, glyphs at
   `D_BD22+$B2`, five rows each), below the word BALL written down the same missiles (`D_BD22+$D0`, copied by `func_B250`).
   Key $01's bonus leaves a bar below the digit for the rest of the game.
-- The mock-up shows where things are, not the art, and the line order of the text is Inferred.
+- The five text lines start at $0600, $0614, $0628, $063C and $0650 (the display list's tail `46 00 06 06 06 06` at
+  `D_BD22+$2B7`; mode 6 lines of 20 characters at normal width, `DMACTL` $3E from the seventh interrupt). The paddle's rows
+  and the bottom edge fall at the height of text lines 2 and 3 (Derived: 12 blank lines and four top-wall lines, then 32
+  wall rows of 5 lines from line 29, then the text; the paddle at line $CC, the bottom edge $D6). Lines 1 and 2 are cleared
+  when a game starts. The mock-up shows where things are, not the art.
 
 ### 11.3 Feedback
 
-- A broken brick shrinks in five steps before it is gone (`func_BCC7`: the bytes $FE, $EE, $C6, $82, $00, one step every
-  second frame; Derived: 10 frames); up to eight at once.
+- A broken brick shrinks in five steps before it is gone (`func_BCC7`: one line takes $FE, $EE, $C6, $82, $00, the other
+  $EE, $C6, $82, $00, $00, one step every second frame; Derived: gone 8 frames after the first step); up to eight at once.
 - Each point counts up with a tick (section 13).
 - At game over each score earns a word by its hundreds:
 
@@ -482,8 +491,9 @@ on a screen is not described, because no palette is recorded here (section 16).
 | Ball number | missiles 2 and 3, five-row digit shapes |
 | Text | ANTIC mode 6 in the BIOS's character set (`CHBASE` $F8) |
 
-The colours of the paddle, balls and text come from the shadows $0008-$0010, reloaded every frame from `D_BD22+$14`
-(`0A 0C 0C 0C 0A 66 0A 0A 00`). While $0004 is negative the bands' colours are mixed with the clock byte $0001 (`func_B140`); that this is the BIOS's
+The colours of the paddle and balls, and of text drawn with the second, third and fourth playfield colours, come from the
+shadows $0008-$0010, reloaded every frame from `D_BD22+$14` (`0A 0C 0C 0C 0A 66 0A 0A 00`); plain text takes the first
+playfield colour, which the seventh band sets. While $0004 is negative the bands' colours are mixed with the clock byte $0001 (`func_B140`); that this is the BIOS's
 attract mode, which shifts colours on an idle console, is Inferred.
 
 ---
@@ -496,7 +506,7 @@ it is set again (Derived: about 1/60 of a second on an NTSC console).
 
 | Sound | Channel | Pitch (divider) | Starts | Stops |
 |---|---|---|---|---|
-| Start tune | 4 | eight notes: $00, $5B, $60, $6C, $60, $5B, $60, $5B (`D_BD22+$236` to `+$23D`, read backwards) | key $0C; one note every eighth frame | after the eighth note (Derived: the eighth note comes 56 frames after the first, so 57 to 64 frames from the key, by the frame count's phase) |
+| Start tune | 4 | eight notes: $00, $5B, $60, $6C, $60, $5B, $60, $5B (`D_BD22+$236` to `+$23D`, read backwards) | key $0C; one note every eighth frame | after the eighth note (Derived: the first note can sound on the key's own frame, so it comes 0 to 7 frames after the key by the frame count's phase, and the eighth 56 to 63 frames after it) |
 | Serve | 1 | the divider channel 1 holds | the fire button serves | the next frame |
 | Return off the paddle | 3 | $6C (`AUDF3`, `func_B407`) | a ball meets the paddle | the next frame |
 | Wall | 2 | $60 (`AUDF2`, `func_B407`) | a ball meets a side wall or the top wall | the next frame |
@@ -552,8 +562,10 @@ PLAYERS, the number in `PLAYER n UP`, the variant names in selection order, the 
 - At the top wall a ball moves one colour clock to the right one time in eight.
 - Balls waiting in CAVITY's pockets do not count towards the multiplier until they are free.
 - The score has four digits; past 9999 it starts again from 0 (Derived: the carry stops at the fourth digit).
-- At most eight broken bricks are animated at once; a brick broken while eight are shrinking is removed from the wall's
-  record without being redrawn (section 16).
+- At most eight broken bricks are animated at once. A brick broken while eight are shrinking is removed from the wall's
+  record but stays drawn, and since a ball's brick test reads the screen (`$FE`), it can be broken again: it scores again
+  and lowers the remaining-brick count again, so the count can reach zero, and the wall be renewed, with bricks standing.
+  Whether eight can be shrinking at once with three balls at most is not established.
 
 **What the design does well** (Inferred). The multiplier rewards the riskier states (two or three balls) without changing
 the controls; the paddle's halving after the first top-wall hit makes the reward for breaking through also a cost; each
@@ -572,10 +584,9 @@ does not explain.
 | What does a horizontal reading of $E4 on controller 1 mean: which controller or which state gives it, and does `CONSOL` 0 at the first reading affect it? | It picks the control mode and whether the paddle is drawn at all (section 5.3); a port has to map its controls the same way |
 | Is the settings table the `PAL` reading $0F selects the NTSC one? | The timings and screen limits per region rest on it |
 | What colours do the band values and the shadow values give on a 5200? | Section 12 cannot describe the look without them |
-| Can PROGRESSIVE's bricks come down to the paddle's height, and what then? | The variant's end state: rows past row 29 are lost and rows 26-31 are cleared at each turn, but where those rows lie against the paddle's lines is not established |
+| Can eight bricks be shrinking at once, so that the case in section 15.3 arises in play? | Whether a port must keep the stale-brick behaviour |
 | Why does key $01 give every player's balls 2-5 back once per game? | It could be a hidden feature or a test aid left in; a port deciding to keep it needs to know |
-| Does a brick broken while eight others are shrinking stay drawn until the wall is redrawn? | A visible difference a port could get wrong |
-| Which of the five text lines shows what? | The mock-up in section 11.2 orders them by reading, not by a view of the screen |
+| How do the paddle and the bottom edge look at the height of the text lines (section 11.2)? | The screen's layout; no view of it was made |
 
 ---
 
