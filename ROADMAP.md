@@ -10,7 +10,7 @@ The project serves four purposes — preservation, recompilation, porting and le
 | M4 | Core | done | 12/12 core functions matched; FORMATS.md present |
 | M5 | Gameplay | done | 0/0 gameplay functions matched (no function carries the label) |
 | M6 | Complete | done | 20/20 game functions matched; check ok=True |
-| M7 | Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-11-30T13:48:39Z) |
+| M7 | Documented | done | docs.py check ok on the tree as it stands; last recorded ok=True (2026-12-09T16:25:41Z) |
 | M8 | Behaviour-verified | not required | last behaviour compare ok=None at never |
 | M9 | Reverse-engineered | done | names without checked evidence: 0; matches since the last name pass: 0; named types with two layouts: 0 |
 | M10 | Designed | current | GAME-DESIGN-DOCUMENT.md Draft; gdd.py check ok=True; written at 19 of 20 game functions matched; last name pass 2026-10-30T15:39:04Z; now 20 of 20 game functions matched; last name pass 2026-11-30T13:51:32Z; former names: 4 |

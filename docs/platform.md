@@ -1,7 +1,8 @@
 # platform
 
-The code the console starts and the three interrupt handlers the game installs: what a port replaces first. The registers
-and BIOS locations each reaches are counted in `PLATFORM.md`.
+The code the console starts, the three interrupt handlers the game installs, and the routine that starts a player's turn,
+which is here because it writes the hardware registers `CONSOL` and `SIZEP0`. A port replaces the first four and the register
+writes of the fifth. `PLATFORM.md` counts the registers and BIOS locations the code reaches.
 
 ## Functions
 
@@ -20,11 +21,19 @@ and BIOS locations each reaches are counted in `PLATFORM.md`.
 - `DisplayListInterruptHandler` — the display list interrupt (`VDSLST`): writes `COLPF0` after `WSYNC` for band $0039 from `D_BD22+$1D`, or
   from `D_BD22+$24` while bit 7 of $003D is clear; while $0004 is negative the colour is mixed with $0001 and masked with
   $F6 (probably the attract mode's colour shift). After the seventh band it sets `DMACTL` to $3E.
-- `KeyboardDeferredHandler` — the keypad handler (`VKYBDF`): see the state machine in `ARCHITECTURE.md`.
+- `KeyboardDeferredHandler` — the keypad handler (`VKYBDF`): see the interrupts and the state machine in `ARCHITECTURE.md`.
+- `func_BAE5` — starts the turn of player $003B. Once the start tune is over ($003A is 0) it writes 4 plus the player's number
+  to `CONSOL`, which selects that player's controller (the first controller while $0034 is set). It clears the three balls'
+  graphics ($1D00-$1FFF), makes the paddle wide (`SIZEP0` 1), reads back the state `func_B448` saved for the player, clears
+  the wall record's last six rows and has `func_BBAD` draw the wall. It then sets bit 7 of the player's score digits, which
+  selects the third playfield colour; that colour's shadow holds $0A, the same value as plain text. Called by `func_B407` and
+  `func_B448`. No code reaches the 14 bytes after its return, a routine that adds $10 to the pointer at $0052.
 
 ## Evidence
 
 - the vectors: `CartridgeStart` stores the three handlers' addresses as `#<VerticalBlankDeferredHandler`/`#>VerticalBlankDeferredHandler` into `VVBLKD`,
   `#<KeyboardDeferredHandler`/`#>KeyboardDeferredHandler` into `VKYBDF` and `#<DisplayListInterruptHandler`/`#>DisplayListInterruptHandler` into `VDSLST` (`src/code_B000.s`)
 - the start vector: the header `D_BFE8`'s last two bytes, $00 $B0
+- the turn's register writes: `ora #$04` before `sta CONSOL`, and `lda #$01` before `sta SIZEP0`, in `func_BAE5`
+  (`src/code_B000.s`)
 - the colour tables: `D_BD22+$1D` is `B6 96 96 38 38 2D 0A`, `D_BD22+$24` is `D6 D6 B6 96 38 2D 0A`

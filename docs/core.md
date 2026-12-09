@@ -1,8 +1,8 @@
 # core
 
 The game's own logic outside the sound and the hardware handlers: the key handling, the text lines, the set-up of a game
-and the per-frame helpers. The key handling and the screen's text lines are described in `ARCHITECTURE.md`; this page
-lists what each function does.
+and the per-frame helpers. `ARCHITECTURE.md` describes the key handling and the screen's text lines; this page lists what
+each function does. `func_BAE5`, which starts a player's turn, is on the [platform](platform.md) page.
 
 ## Functions
 
@@ -25,7 +25,7 @@ lists what each function does.
   $1B66-$1BAA (in the missile area) with $0F; then, for five byte pairs from $1BA0, it keeps the first byte's low four
   bits, ORs in one of five bytes from `D_BD22+$B2` plus five times A, and writes the result to both bytes of the pair.
 - `func_BCC7` — the second call of every frame (`ARCHITECTURE.md`): up to eight broken bricks in slots at $00A8, each
-  redrawn narrower in five steps from the bytes at `D_BD22+$23D` and `D_BD22+$243`, the even or odd slots on alternate frames.
+  redrawn narrower in five steps from the tables at `D_BD22+$23D` and `D_BD22+$243`, the even or odd slots on alternate frames.
 - `func_BC09` — loads a player's wall: the variant's 32-byte pattern (`D_BD22+$1D5` for PROGRESSIVE, `+$1F5`, or `+$215`
   for CAVITY) into the player's 64-byte record at $0500 plus $40 per player, the rest cleared; the brick count $70 ($68 in
   CAVITY) into $0062,x; in CAVITY two of the player's saved ball states marked $20, the balls waiting in the wall.
@@ -33,9 +33,6 @@ lists what each function does.
   from $1040, a row every $20 bytes.
 - `func_BC5A` — readies the three balls: a waiting CAVITY ball goes back to its pocket at the x from `D_BD22+$18B`; any other
   gets a random x from $4B to $B3 and stays out of play until served.
-- `func_BAE5` — starts a player's turn: selects that player's controller in `CONSOL` once the start tune is over, clears
-  the balls' graphics, widens the paddle, restores the player's saved state and wall, and sets bit 7 of the player's score digits, the third playfield colour, whose shadow holds the same $0A as plain text.
-  The 14 bytes after its return, a routine adding $10 to the pointer at $0052, are reached by no code.
 
 ## Evidence
 

@@ -1619,7 +1619,7 @@ func_B448:
         rts
 ; starts player D_003B's turn: once the start tune is over, selects that player's controller in CONSOL (controller 1 in
 ; the stick-offset mode, D_0034); clears the balls, widens the paddle, restores the player's saved state and wall, and
-; colours the player's score; the four instructions after its rts are reached by no code
+; colours the player's score; the eight instructions after its rts are reached by no code
 func_BAE5:
         lda     D_003A
         bne     @L_BAFA
@@ -1704,8 +1704,8 @@ func_BAE5:
         adc     #$00
         sta     gPointerHi_53
         rts
-; adds one to player D_003B's four-digit count in the line D_0650 (digits $90-$99: $10-$19 with colour bits $80),
-; probably the score, carrying into the digit before; then a pure tone at volume 8 ($A8) on channel 1 at frequency gChannel1AudioFrequency
+; adds one point to player D_003B's four-digit score in the line D_0650 (digits $90-$99: $10-$19 with colour bits $80),
+; carrying into the digit before; then a pure tone at volume 8 ($A8) on channel 1 at frequency gChannel1AudioFrequency
 func_BB7E:
         ldy     #$03
         lda     D_003B
