@@ -44,6 +44,8 @@ IGNORED_EXT = {".swf", ".fla", ".xfl", ".pcode", ".o", ".obj", ".a", ".elf", ".e
                ".gba", ".agb", ".mb", ".sav", ".srm", ".ldb", ".lmt", ".lmu", ".lsd", ".xyz",
                # a Nintendo 64 cartridge image in its three byte orders (remediation-171)
                ".z64", ".n64", ".v64",
+               # an Apple II disk image (remediation-175)
+               ".woz", ".nib", ".dsk", ".do", ".po", ".2mg",
                # every pack's publish.binary_globs is held to this set by the suite (remediation-132, publication#5): the
                # Dreamcast pack's raw track dumps, the RPG Maker pack's media, the Unity pack's asset, debug and package files
                ".raw", ".ogg", ".avi", ".mpg", ".pdb", ".mdb", ".assets", ".ress", ".resource", ".unity3d", ".bundle", ".nupkg",
@@ -65,6 +67,7 @@ MAGIC = ((b"FWS", 0, "uncompressed SWF"), (b"CWS", 0, "zlib-compressed SWF"), (b
          (b"\xc1\x83\x2a\x9e", 0, "Unreal Engine package"), (b"\xaf\x1b\xb1\xfa", 0, "IL2CPP global-metadata.dat"),
          (b"UnityFS\x00", 0, "Unity asset bundle"), (b"UnityWeb\x00", 0, "Unity web bundle"), (b"UnityRaw\x00", 0, "Unity raw bundle"),
          (b"BSJB", 0, "portable PDB or .NET metadata"), (b"FSB5", 0, "FMOD sound bank"), (b"OggS", 0, "Ogg media"),
+         (b"WOZ1", 0, "Apple II disk image"), (b"WOZ2", 0, "Apple II disk image"), (b"2IMG", 0, "Apple II disk image"),
          (b"\x00\x00\x01\xba", 0, "MPEG program stream"),
          # a Nintendo 64 cartridge image opens with the same four bytes in one of three orders (remediation-171)
          (b"\x80\x37\x12\x40", 0, "Nintendo 64 cartridge ROM (big-endian, .z64)"),

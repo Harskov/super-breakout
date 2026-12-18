@@ -9,7 +9,9 @@ it once the text is reviewed), process-comment (a `;` note naming the pipeline: 
 script, a knowledge file, or saying `matched`; the game's own scoring passes), trace-leftover (a `.out`, `.warning` or `.error`
 directive, which prints while assembling and is no part of the original), incbin-in-source (an `.incbin`, or an `.include` of
 anything but a header under include/: the original's bytes are no source), fake-body-unexplained (a `!FAKE` note without what
-the author would have written), placeholder-left (TODO, FIXME, XXX or ??? in a note). Advisories: fake-body,
+the author would have written), placeholder-left (TODO, FIXME, XXX or ??? in a note), placeholder-equate (an equate outside
+include/ that defines a systematic name, `D_0080 = $80` or `func_8000 = $8000`: include/ram.inc and the layout define those once
+for the whole build, and a second definition in two units stops it). Advisories: fake-body,
 numeric-address (an absolute operand written as a four-digit number: a register mirror, the BIOS, or an address still to
 name), bios-shadow-name (an operand that writes one of the BIOS's zero-page locations, $00 to $18, by the include's shadow name:
 a game may take that page for its own, so the source writes `D_0008`, not `PCOLR0`, in every function), bytes-in-code (four or more
@@ -30,7 +32,10 @@ import a52asm as asm  # noqa: E402
 
 # a score is the pipeline's in its own forms only: 100, a decimal or a percentage after `score`, not followed by points, per,
 # for or each. The game's own scoring is a note's business (`score 10 per dot`: remediation-107, pack-atari#7)
-PROCESS = re.compile(r"\b(run \d{4}-\d{2}-\d{2}|attempt[- ]\d+|matched\b|normali[sz]ers?\b|friction|F-\d+\b|K\d-|"
+# `friction` and `K<n>-` are the pipeline's words only in context: the friction log, report or entry, and a knowledge file
+# (K1-readability to K11-plain-writing); alone they are a game's or an SDK's words too (a physics term, `K0-5`). `matched with`
+# is plain English (remediation 2026-12-18-remediation-188; super-mario-64 run 2026-12-17-013 F-2, run 2026-12-17-010 F-1).
+PROCESS = re.compile(r"\b(run \d{4}-\d{2}-\d{2}|attempt[- ]\d+|matched\b(?!\s+with\b)|normali[sz]ers?\b|friction[- ](?:log|report|entr(?:y|ies)|export)|F-\d+\b|K(?:[1-9]|1[01])-[a-z]|"
                      r"scor(?:e|ed)\s*(?:at\s+)?[:=]?\s*(?:100(?:\.0+)?|\d{1,2}\.\d+|\d{1,3}(?:\.\d+)?\s?%)(?![\d.])"
                      r"(?!\s*(?:points?|pts|per|for|each)\b)|"
                      r"a52asm|a52dis|compile\.py|ledger\.py|lint_a52|batch lane|remediation|disassembler output)", re.I)
@@ -38,6 +43,9 @@ PROCESS = re.compile(r"\b(run \d{4}-\d{2}-\d{2}|attempt[- ]\d+|matched\b|normali
 # at all (remediation-107, pack-atari#3); the headers under include/ are the only file a source includes
 INCLUDE_OK = re.compile(r'^\s*"include/[\w.-]+\.inc"\s*$')
 PLACEHOLDER = re.compile(r"\b(TODO|FIXME|XXX)\b|\?\?\?")
+# a systematic name defined by a unit: each function's try passes, and the build of two such units reads `'D_0012' is defined
+# twice` (the Apple II pack's pac-man-apple2 lane 2026-12-17-lane-001 F-77, F-78)
+PLACEHOLDER_EQUATE = re.compile(r"^(?:D|func)_[0-9A-Fa-f]{4}$")
 DRAFT = re.compile(r"^\s*;\s*draft:\s*\S+\s*\(disassembly, unreviewed\)")
 DIRECTIVES = {".setcpu", ".org", ".byte", ".byt", ".word", ".addr", ".dbyt", ".lobytes", ".hibytes", ".res", ".incbin", ".include",
               ".assert", ".segment"}
@@ -102,6 +110,8 @@ def lint_text(path, text):
                 asm.Expr(asm.EQUATE.match(line).group("expr"))
             except asm.AsmError as e:
                 out.append(finding(path, i, "syntax-error", "error", f"{e.msg}: {raw}"))
+            if not str(path).endswith(".inc") and PLACEHOLDER_EQUATE.match(asm.EQUATE.match(line).group("name")):
+                out.append(finding(path, i, "placeholder-equate", "error", raw))
             continue
         m = asm.STATEMENT.match(line)
         if not m:
